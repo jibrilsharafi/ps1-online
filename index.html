@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demolition Racer</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+    }
+    #game {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <script>
+    EJS_player = "#game";
+    EJS_core = "psx";
+    EJS_gameUrl = "https://d2h0lhqc7e5zhv.cloudfront.net/demolition-racer.chd";
+    EJS_biosUrl = "https://d2h0lhqc7e5zhv.cloudfront.net/scph1001.bin";
+    EJS_gameName = "Demolition Racer";
+    EJS_pathtodata = "data/";
+    EJS_startOnLoaded = false;
+    EJS_language = "en-US";
+    EJS_disableAutoLang = true;
+    EJS_volume = 0.8;
+  </script>
+  <script src="data/loader.js"></script>
+</body>
+</html>
