@@ -1,0 +1,4 @@
+/roms/
+/bios/
+__pycache__/
+.env
