@@ -3,60 +3,387 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Demolition Racer</title>
+  <title>ps1-online · PlayStation in the browser</title>
+  <meta name="description" content="Pick a PlayStation game and play it right in your browser. No install, gamepad ready, saves stored locally.">
   <link rel="icon" href="data:,">
   <style>
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      overflow: hidden;
+    :root {
+      color-scheme: dark;
+      --bg: #07070c;
+      --panel: #11111a;
+      --panel-2: #171725;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f4f4f8;
+      --muted: #9a9ab0;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
     }
-    #game {
-      width: 100vw;
-      height: 100vh;
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(124, 92, 255, 0.22), transparent 60%),
+        radial-gradient(700px 400px at 5% 0%, rgba(34, 211, 238, 0.12), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 18px;
+    }
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06060a;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.04em;
     }
     .repo-badge {
-      position: fixed;
-      top: 10px;
-      right: 12px;
-      z-index: 9999;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 6px 11px;
+      border: 1px solid var(--line);
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.55);
-      color: #fff;
-      font: 500 12px/1 system-ui, sans-serif;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
       text-decoration: none;
-      opacity: 0.65;
-      transition: opacity 0.15s;
+      font-size: 12px;
+      font-weight: 500;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
     }
     .repo-badge:hover {
-      opacity: 1;
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hero { padding: 46px 0 34px; max-width: 760px; }
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(38px, 7vw, 72px);
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      font-weight: 800;
+    }
+    h1 span {
+      background: linear-gradient(100deg, #a78bfa, #22d3ee);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lede {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.55;
+      max-width: 560px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .chips li {
+      padding: 6px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.035);
+      color: #cfcfe0;
+      font-size: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 16px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .section-head span { color: #6d6d85; font-size: 12px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      text-decoration: none;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .game-card:hover, .game-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      outline: none;
+    }
+    .cover {
+      position: relative;
+      height: 210px;
+      padding: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(120% 120% at 100% 0%, var(--accent2) 0%, transparent 55%),
+        linear-gradient(140deg, var(--accent) 0%, #14141f 78%);
+      isolation: isolate;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 16px);
+      mix-blend-mode: overlay;
+    }
+    .cover::after {
+      content: attr(data-year);
+      position: absolute;
+      right: -8px;
+      bottom: -32px;
+      z-index: -1;
+      font-size: 150px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+      color: rgba(0, 0, 0, 0.28);
+    }
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .platform {
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.45);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+    .cover-genre {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.82);
+      text-align: right;
+    }
+    .cover-title {
+      font-size: clamp(26px, 4vw, 34px);
+      line-height: 0.95;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      text-wrap: balance;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.35);
+    }
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 12px;
+      padding: 18px;
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      color: #7f7f99;
+      font-size: 12px;
+    }
+    .tagline {
+      margin: 0;
+      color: #c9c9dc;
+      font-size: 14px;
+      line-height: 1.55;
+      flex: 1;
+    }
+    .play-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    .play-cta::after { content: "→"; transition: transform 0.15s; }
+    .game-card:hover .play-cta::after { transform: translateX(3px); }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 44px 0 10px;
+    }
+    .info-card {
+      padding: 18px 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-2);
+    }
+    .info-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .info-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    footer {
+      margin-top: 34px;
+      padding: 22px 0 30px;
+      border-top: 1px solid var(--line);
+      color: #6d6d85;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    footer a { color: #a9a9c4; text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 560px) {
+      .hero { padding-top: 28px; }
+      .topbar { padding: 16px 0; }
     }
   </style>
 </head>
 <body>
-  <a class="repo-badge" href="https://github.com/jibrilsharafi/ps1-online" target="_blank" rel="noopener" title="Source on GitHub">
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.27-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>
-    jibrilsharafi/ps1-online
-  </a>
-  <div id="game"></div>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark">PS1</span>
+        <span>ps1-online</span>
+      </a>
+      <a class="repo-badge" href="https://github.com/jibrilsharafi/ps1-online" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.27-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>
+        jibrilsharafi/ps1-online
+      </a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">PlayStation in the browser</p>
+        <h1>Pick a game.<br><span>Press start.</span></h1>
+        <p class="lede">No install, no account. Choose a disc, hit START GAME and play right here in your browser.</p>
+        <ul class="chips">
+          <li>Gamepad ready</li>
+          <li>Save states</li>
+          <li>Memory card saved locally</li>
+          <li>No downloads to install</li>
+        </ul>
+      </section>
+
+      <section class="library" aria-labelledby="library-title">
+        <div class="section-head">
+          <h2 id="library-title">Library</h2>
+          <span id="game-count"></span>
+        </div>
+        <div id="game-grid" class="grid"></div>
+      </section>
+
+      <section class="info-grid">
+        <article class="info-card">
+          <h3>Saves stay with you</h3>
+          <p>Memory card saves, save states and settings live in this browser on this device (IndexedDB and localStorage). Use Export Save File in the emulator menu to back them up or move them.</p>
+        </article>
+        <article class="info-card">
+          <h3>How it works</h3>
+          <p>EmulatorJS runs the RetroArch PSX core (pcsx_rearmed) compiled to WebAssembly. Disc images and BIOS are streamed from CloudFront with long-lived cache headers, so the page itself stays tiny.</p>
+        </article>
+        <article class="info-card">
+          <h3>Controls</h3>
+          <p>Arrows for the D-pad, X Cross, Z Circle, S Square, A Triangle, Q and E for L1 and R1, Tab and R for L2 and R2, Enter for Start. Remap anything in Control Settings or plug in a gamepad.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>Built with <a href="https://github.com/EmulatorJS/EmulatorJS" target="_blank" rel="noopener">EmulatorJS</a></span>
+      <span><a href="https://github.com/jibrilsharafi/ps1-online" target="_blank" rel="noopener">Source on GitHub</a></span>
+    </footer>
+  </div>
+
+  <script src="games.js"></script>
   <script>
-    EJS_player = "#game";
-    EJS_core = "psx";
-    EJS_gameUrl = "https://d2h0lhqc7e5zhv.cloudfront.net/demolition-racer.chd";
-    EJS_biosUrl = "https://d2h0lhqc7e5zhv.cloudfront.net/scph1001.bin";
-    EJS_gameName = "Demolition Racer";
-    EJS_pathtodata = "data/";
-    EJS_startOnLoaded = false;
-    EJS_language = "en-US";
-    EJS_disableAutoLang = true;
-    EJS_volume = 0.8;
+    (function () {
+      var grid = document.getElementById("game-grid");
+      var ids = Object.keys(GAMES);
+      document.getElementById("game-count").textContent = ids.length + (ids.length === 1 ? " game" : " games");
+      ids.forEach(function (id) {
+        var g = GAMES[id];
+        var a = document.createElement("a");
+        a.className = "game-card";
+        a.href = "play.html?game=" + encodeURIComponent(id);
+        a.style.setProperty("--accent", g.accent);
+        a.style.setProperty("--accent2", g.accent2);
+        a.innerHTML =
+          '<div class="cover" data-year="' + g.year + '">' +
+            '<div class="cover-top"><span class="platform">PS1</span><span class="cover-genre">' + g.genre + '</span></div>' +
+            '<div class="cover-title">' + g.title + '</div>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="card-meta"><span>' + g.year + '</span><span>' + g.players + '</span></div>' +
+            '<p class="tagline">' + g.tagline + '</p>' +
+            '<span class="play-cta">Play now</span>' +
+          '</div>';
+        grid.appendChild(a);
+      });
+    })();
   </script>
-  <script src="data/loader.js"></script>
 </body>
 </html>
