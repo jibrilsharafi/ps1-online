@@ -160,8 +160,8 @@
     }
     .game-card:hover, .game-card:focus-visible {
       transform: translateY(-4px);
-      border-color: rgba(255, 255, 255, 0.22);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 18px 40px rgba(0, 0, 0, 0.5);
       outline: none;
     }
     .cover {
@@ -321,10 +321,10 @@
         <h1>Pick a game.<br><span>Press start.</span></h1>
         <p class="lede">No install, no account. Choose a disc, hit START GAME and play right here in your browser.</p>
         <ul class="chips">
-          <li>Gamepad ready</li>
+          <li>Gamepad and touch controls</li>
           <li>Save states</li>
           <li>Memory card saved locally</li>
-          <li>No downloads to install</li>
+          <li id="storage-chip">Storage on this device: checking...</li>
         </ul>
       </section>
 
@@ -343,7 +343,7 @@
         </article>
         <article class="info-card">
           <h3>How it works</h3>
-          <p>EmulatorJS runs the RetroArch PSX core (pcsx_rearmed) compiled to WebAssembly. Disc images and BIOS are streamed from CloudFront with long-lived cache headers, so the page itself stays tiny.</p>
+          <p>EmulatorJS runs the RetroArch PSX core (pcsx_rearmed) compiled to WebAssembly. Each disc downloads once from CloudFront (172.7 MB or 455.3 MB), is cached on your device, and the player shows progress in MB.</p>
         </article>
         <article class="info-card">
           <h3>Controls</h3>
@@ -361,6 +361,9 @@
   <script src="games.js"></script>
   <script>
     (function () {
+      function formatMB(bytes) {
+        return (bytes / 1048576).toFixed(1) + " MB";
+      }
       var grid = document.getElementById("game-grid");
       var ids = Object.keys(GAMES);
       document.getElementById("game-count").textContent = ids.length + (ids.length === 1 ? " game" : " games");
@@ -377,11 +380,27 @@
             '<div class="cover-title">' + g.title + '</div>' +
           '</div>' +
           '<div class="card-body">' +
-            '<div class="card-meta"><span>' + g.year + '</span><span>' + g.players + '</span></div>' +
+            '<div class="card-meta"><span>' + g.year + '</span><span>' + g.players + '</span><span>' + formatMB(g.sizeBytes) + ' download</span></div>' +
             '<p class="tagline">' + g.tagline + '</p>' +
             '<span class="play-cta">Play now</span>' +
           '</div>';
         grid.appendChild(a);
+      });
+      var chip = document.getElementById("storage-chip");
+      function updateStorage() {
+        if (!navigator.storage || !navigator.storage.estimate) {
+          chip.textContent = "Storage on this device: not available";
+          return;
+        }
+        navigator.storage.estimate().then(function (est) {
+          chip.textContent = "Storage on this device: " + formatMB(est.usage || 0);
+        }).catch(function () {
+          chip.textContent = "Storage on this device: not available";
+        });
+      }
+      updateStorage();
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) updateStorage();
       });
     })();
   </script>
