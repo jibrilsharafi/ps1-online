@@ -87,25 +87,47 @@
       border: 2px solid transparent;
       border-radius: 22px;
       color: #fff;
-      text-decoration: none;
       transition: flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s, filter 0.25s, transform 0.25s;
       filter: saturate(0.82) brightness(0.84);
     }
+    .game:has(.game-link:focus-visible) {
+      outline: 3px solid var(--sun);
+      outline-offset: 3px;
+    }
+    .game-link {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      text-decoration: none;
+    }
+    .game-link:focus-visible { outline: none; }
     .game::before {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: -2;
-      background:
-        radial-gradient(110% 85% at 88% 0%, var(--b) 0%, transparent 58%),
-        linear-gradient(165deg, var(--a) 0%, #15141b 76%);
+      z-index: -3;
+      background: linear-gradient(165deg, var(--a) 0%, #15141b 76%);
     }
+    .game-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      z-index: -2;
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+    .game.selected .game-cover { transform: scale(1.04); }
     .game::after {
       content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
-      background: linear-gradient(180deg, transparent 32%, rgba(7, 8, 12, 0.64) 100%);
+      background:
+        linear-gradient(180deg, rgba(7, 8, 12, 0.34) 0%, transparent 22%, rgba(7, 8, 12, 0.28) 34%, rgba(7, 8, 12, 0.86) 72%, rgba(7, 8, 12, 0.95) 100%);
       pointer-events: none;
     }
     .game.selected {
@@ -146,6 +168,16 @@
       font-size: 11px;
       letter-spacing: 0.06em;
     }
+    .game-cached {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(126, 231, 135, 0.55);
+      background: rgba(8, 14, 10, 0.72);
+      color: #7ee787;
+    }
+    .game-cached svg { width: 15px; height: 15px; display: block; }
     .game-genre {
       padding: 4px 9px;
       border-radius: 999px;
@@ -168,15 +200,29 @@
       text-wrap: balance;
       text-shadow: 0 3px 20px rgba(0, 0, 0, 0.35);
     }
-    .game-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .game-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .game-meta span {
       padding: 5px 9px;
       border-radius: 7px;
-      background: rgba(8, 9, 13, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(8, 9, 13, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       color: #f0ede6;
+    }
+    .game-meta .rating-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px 2px 5px;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+    }
+    .rating-box b {
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1;
     }
     .game-foot {
       position: relative;
@@ -205,6 +251,24 @@
     .game.selected .game-play { background: var(--b); }
     .game:hover .game-play { transform: translateX(3px); }
     .game-play svg { width: 15px; height: 15px; }
+    .game-clear {
+      position: relative;
+      z-index: 3;
+      display: inline-grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(8, 9, 13, 0.62);
+      color: #f0ede6;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
+    }
+    .game-clear:hover { background: rgba(229, 72, 77, 0.32); border-color: #ff8a8a; color: #fff; }
+    .game-clear.armed { background: #e5484d; border-color: #ffb3b3; color: #fff; transform: scale(1.06); }
+    .game-clear svg { width: 17px; height: 17px; }
 
     .control-bar {
       display: flex;
@@ -217,6 +281,7 @@
       font-size: 13px;
     }
     .device-info { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-weight: 500; }
+    .device-info kbd { display: none; }
     .device-info svg { width: 15px; height: 15px; color: var(--muted); }
     .device-info b { color: var(--text); font-weight: 600; }
 
@@ -298,21 +363,32 @@
 
       ids.forEach(function (id, index) {
         var g = GAMES[id];
-        var a = document.createElement("a");
-        a.className = "game";
-        a.href = "play.html?game=" + encodeURIComponent(id);
-        a.style.setProperty("--a", g.accent);
-        a.style.setProperty("--b", g.accent2);
-        a.setAttribute("aria-label", g.title + ", " + PS1Online.formatMB(g.sizeBytes) + ", Play");
-        a.innerHTML =
+        var card = document.createElement("article");
+        card.className = "game";
+        card.dataset.id = id;
+        card.style.setProperty("--a", g.accent);
+        card.style.setProperty("--b", g.accent2);
+        card.innerHTML =
+          '<img class="game-cover" src="' + g.cover + '" alt="" loading="eager" decoding="async">' +
           '<span class="game-index" aria-hidden="true">' + String(index + 1).padStart(2, "0") + '</span>' +
-          '<div class="game-top"><span class="game-platform">PS1</span></div>' +
+          '<div class="game-top">' +
+            '<span class="game-platform">PS1</span>' +
+            '<span class="game-cached" title="Saved on this device" aria-label="Saved on this device" hidden>' +
+              '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M7 10.5l2.2 2.2L13.5 8"/></svg>' +
+            '</span>' +
+          '</div>' +
           '<div class="game-main">' +
             '<h2 class="game-title">' + g.title + '</h2>' +
-            '<div class="game-meta"><span>' + g.year + '</span><span>' + PS1Online.formatMB(g.sizeBytes) + '</span></div>' +
+            '<div class="game-meta"><span>' + g.year + '</span><span class="rating-box" title="ESRB rating"><b>' + g.rating + '</b>ESRB</span><span title="Game download size">' + PS1Online.formatMB(g.sizeBytes) + '</span></div>' +
           '</div>' +
-          '<div class="game-foot"><span class="game-play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>Play</span></div>';
-        row.appendChild(a);
+          '<div class="game-foot">' +
+            '<span class="game-play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>Play</span>' +
+            '<button type="button" class="game-clear" title="Delete saved game data" aria-label="Delete saved game data" hidden>' +
+              '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10M9 9v4M11 9v4"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<a class="game-link" href="play.html?game=' + encodeURIComponent(id) + '" aria-label="' + g.title + ', ' + PS1Online.formatMB(g.sizeBytes) + ', Play"></a>';
+        row.appendChild(card);
       });
 
       var cards = Array.prototype.slice.call(row.querySelectorAll(".game"));
@@ -321,26 +397,57 @@
         selected = (index + cards.length) % cards.length;
         cards.forEach(function (card, i) {
           card.classList.toggle("selected", i === selected);
-          if (i === selected) card.setAttribute("aria-current", "true");
-          else card.removeAttribute("aria-current");
         });
         if (focus) {
-          cards[selected].focus({ preventScroll: true });
+          var link = cards[selected].querySelector(".game-link");
+          if (link) link.focus({ preventScroll: true });
           cards[selected].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
         }
       }
       cards.forEach(function (card, i) {
         card.addEventListener("mouseenter", function () { select(i, false); });
-        card.addEventListener("focus", function () { select(i, false); });
+        card.querySelector(".game-link").addEventListener("focus", function () { select(i, false); });
+        var clearBtn = card.querySelector(".game-clear");
+        clearBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (clearBtn.dataset.armed !== "1") {
+            clearBtn.dataset.armed = "1";
+            clearBtn.classList.add("armed");
+            clearBtn.title = "Click again to delete";
+            clearTimeout(clearBtn._timer);
+            clearBtn._timer = setTimeout(function () {
+              clearBtn.dataset.armed = "";
+              clearBtn.classList.remove("armed");
+              clearBtn.title = "Delete saved game data";
+            }, 2600);
+            return;
+          }
+          clearTimeout(clearBtn._timer);
+          clearBtn.dataset.armed = "";
+          clearBtn.classList.remove("armed");
+          clearBtn.title = "Delete saved game data";
+          clearBtn.disabled = true;
+          var g = GAMES[card.dataset.id];
+          PS1Online.deleteCachedKey(PS1Online.cacheKeyForUrl(g.url)).then(function () {
+            clearBtn.disabled = false;
+            refreshCacheState();
+            setTimeout(refreshStorage, 400);
+          });
+        });
       });
       if (cards.length) select(0, false);
 
       var ui = PS1Online.initUI({ playerMode: false });
       document.addEventListener("keydown", function (e) {
         if (ui.dialog.open) return;
+        var active = document.activeElement;
         if (e.key === "ArrowRight") { e.preventDefault(); select(selected + 1, true); }
         else if (e.key === "ArrowLeft") { e.preventDefault(); select(selected - 1, true); }
-        else if (e.key === "Enter" && cards.indexOf(document.activeElement) === -1) { e.preventDefault(); cards[selected].click(); }
+        else if (e.key === "Enter" && !(active && (active.classList.contains("game-link") || active.classList.contains("game-clear") || active.classList.contains("ps-change-keys") || active.tagName === "BUTTON"))) {
+          e.preventDefault();
+          cards[selected].querySelector(".game-link").click();
+        }
         else if ((e.key === "s" || e.key === "S") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ui.open(); }
       });
 
@@ -350,8 +457,21 @@
           storageEl.textContent = usage === null ? "n/a" : PS1Online.formatMB(usage);
         });
       }
+      function refreshCacheState() {
+        PS1Online.cachedKeys().then(function (keys) {
+          cards.forEach(function (card) {
+            var g = GAMES[card.dataset.id];
+            var cached = keys.indexOf(PS1Online.cacheKeyForUrl(g.url)) !== -1;
+            card.querySelector(".game-cached").hidden = !cached;
+            card.querySelector(".game-clear").hidden = !cached;
+          });
+        });
+      }
       refreshStorage();
-      document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshStorage(); });
+      refreshCacheState();
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) { refreshStorage(); refreshCacheState(); }
+      });
       setInterval(refreshStorage, 6000);
     })();
   </script>

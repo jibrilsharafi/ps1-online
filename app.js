@@ -4,8 +4,8 @@
   var VOLUME_KEY = "ps1-online-volume";
   var DEFAULT_VOLUME = 0.8;
 
-  function formatMB(bytes, digits) {
-    return (bytes / 1048576).toFixed(digits === undefined ? 1 : digits) + " MB";
+  function formatMB(bytes) {
+    return Math.round(bytes / 1048576) + " MB";
   }
 
   function getVolume() {
@@ -35,30 +35,45 @@
     }).catch(function () { return null; });
   }
 
-  var CONTROLS = [
-    { sym: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h6v4h4v6h-4v4H7v-4H3V7h4z"/></svg>', keys: ['\u2190', '\u2192', '\u2191', '\u2193'] },
-    { sym: '\u2715', keys: ['X'] },
-    { sym: '\u25cb', keys: ['Z'] },
-    { sym: '\u25a1', keys: ['S'] },
-    { sym: '\u25b3', keys: ['A'] },
-    { sym: 'L1', keys: ['Q'] },
-    { sym: 'L2', keys: ['Tab'] },
-    { sym: 'R1', keys: ['E'] },
-    { sym: 'R2', keys: ['R'] },
-    { sym: 'START', keys: ['Enter'] },
-    { sym: 'SELECT', keys: ['V'] }
-  ];
+  function padHTML() {
+    return (
+      '<div class="visual-pad" aria-hidden="true">' +
+        '<div class="pad-row pad-row-top">' +
+          '<div class="pad-group">' +
+            '<span class="pad-btn"><i>L2</i><kbd>Tab</kbd></span>' +
+            '<span class="pad-btn"><i>L1</i><kbd>Q</kbd></span>' +
+          '</div>' +
+          '<div class="pad-group">' +
+            '<span class="pad-btn"><i>R1</i><kbd>E</kbd></span>' +
+            '<span class="pad-btn"><i>R2</i><kbd>R</kbd></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pad-row pad-row-main">' +
+          '<div class="pad-dpad">' +
+            '<span class="dpad-cell dpad-up">\u25b2</span>' +
+            '<span class="dpad-cell dpad-left">\u25c0</span>' +
+            '<span class="dpad-cell dpad-right">\u25b6</span>' +
+            '<span class="dpad-cell dpad-down">\u25bc</span>' +
+          '</div>' +
+          '<div class="pad-center">' +
+            '<span class="pad-pill"><i>SELECT</i><kbd>V</kbd></span>' +
+            '<span class="pad-pill"><i>START</i><kbd>Enter</kbd></span>' +
+          '</div>' +
+          '<div class="pad-face">' +
+            '<span class="face-btn f-tri"><b>\u25b3</b><kbd>A</kbd></span>' +
+            '<span class="face-btn f-cir"><b>\u25cb</b><kbd>Z</kbd></span>' +
+            '<span class="face-btn f-cross"><b>\u2715</b><kbd>X</kbd></span>' +
+            '<span class="face-btn f-sq"><b>\u25a1</b><kbd>S</kbd></span>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
 
   function buildDialog(playerMode) {
     var dlg = document.createElement("dialog");
     dlg.className = "settings-dialog";
     dlg.setAttribute("aria-labelledby", "settings-title");
-    var rows = CONTROLS.map(function (c) {
-      var keys = c.keys.map(function (k) {
-        return '<kbd class="ps-key">' + k + '</kbd>';
-      }).join(" ");
-      return '<div class="ctl"><span class="ctl-sym">' + c.sym + '</span><span class="ctl-keys">' + keys + '</span></div>';
-    }).join("");
     dlg.innerHTML =
       '<div class="dlg-inner">' +
         '<div class="dlg-head">' +
@@ -73,10 +88,8 @@
             '<input class="ps-range" id="volume-slider" type="range" min="0" max="100" step="5" value="80" aria-label="Volume">' +
             '<output id="volume-output">80%</output>' +
           '</div>' +
-          '<div class="controls-wrap">' +
-            '<div class="controls-grid">' + rows + '</div>' +
-            '<button type="button" class="ps-btn ps-btn-ghost ps-change-keys"' + (playerMode ? '' : ' hidden') + '>Change keys</button>' +
-          '</div>' +
+          padHTML() +
+          '<button type="button" class="ps-btn ps-btn-ghost ps-change-keys"' + (playerMode ? '' : ' hidden') + '>Change keys</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dlg);
@@ -128,11 +141,75 @@
     return { dialog: dlg, open: open, close: close, refreshVolume: syncVolume };
   }
 
+  var ROM_DB = "EmulatorJS-roms";
+
+  function cacheKeyForUrl(url) {
+    try {
+      return decodeURIComponent(new URL(url).pathname.split("/").pop());
+    } catch (e) {
+      return String(url).split("/").pop();
+    }
+  }
+
+  function openRomDb() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { resolve(null); return; }
+      var req = indexedDB.open(ROM_DB, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains("rom")) db.createObjectStore("rom");
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { resolve(null); };
+    });
+  }
+
+  function cachedKeys() {
+    return openRomDb().then(function (db) {
+      if (!db) return [];
+      return new Promise(function (resolve) {
+        var tx = db.transaction(["rom"], "readonly");
+        var store = tx.objectStore("rom");
+        var req = store.getAllKeys ? store.getAllKeys() : store.get("?EJS_KEYS!");
+        req.onsuccess = function () {
+          var keys = req.result || [];
+          resolve(keys.filter(function (k) { return typeof k === "string" && k.charAt(0) !== "?"; }));
+        };
+        req.onerror = function () { resolve([]); };
+        tx.oncomplete = function () { db.close(); };
+      });
+    }).catch(function () { return []; });
+  }
+
+  function deleteCachedKey(key) {
+    return openRomDb().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        var tx = db.transaction(["rom"], "readwrite");
+        var store = tx.objectStore("rom");
+        store.delete(key);
+        var req = store.get("?EJS_KEYS!");
+        req.onsuccess = function () {
+          var keys = req.result;
+          if (Array.isArray(keys)) {
+            store.put(keys.filter(function (k) { return k !== key; }), "?EJS_KEYS!");
+          }
+        };
+        tx.oncomplete = function () { db.close(); resolve(true); };
+        tx.onerror = function () { db.close(); resolve(false); };
+      });
+    }).catch(function () { return false; });
+  }
+
   window.PS1Online = {
     formatMB: formatMB,
     getVolume: getVolume,
     setVolume: setVolume,
     storageUsage: storageUsage,
+    padHTML: padHTML,
+    cacheKeyForUrl: cacheKeyForUrl,
+    cachedKeys: cachedKeys,
+    deleteCachedKey: deleteCachedKey,
     initUI: initUI
   };
 })();
