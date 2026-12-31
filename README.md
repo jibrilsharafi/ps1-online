@@ -12,25 +12,20 @@ A tiny static game launcher built on EmulatorJS and the RetroArch `pcsx_rearmed`
 
 ![Choosing a game and playing Twisted Metal 2 in ps1-online](docs/demo.gif)
 
-## Library
+## How the library works
 
-| Game | Year | Download |
-| --- | --- | --- |
-| Demolition Racer | 1999 | 173 MB |
-| Twisted Metal 2 | 1996 | 455 MB |
+There is no hardcoded game list in the code. `catalog.json` and `covers/` live in this repository and are read at runtime by `catalog.js`. Disc images and the PS1 BIOS live in a private S3 bucket behind CloudFront.
 
-Everything game-specific lives on CloudFront, in front of a private S3 bucket:
+- `catalog.json`: every game entry (title, year, description, players, size, cover path, accent colours, controls)
+- `covers/*.webp`: real PlayStation box art
+- CloudFront `*.chd`: disc images
+- CloudFront `scph1001.bin`: PS1 BIOS
 
-- `catalog.json`: game metadata (title, year, description, players, size, cover URL, accent colours, controls)
-- `covers/*.webp`: original PlayStation box art
-- `*.chd`: disc images
-- `scph1001.bin`: PS1 BIOS
-
-The GitHub Pages repo only holds the static shell and EmulatorJS.
+The README intentionally does not duplicate the game list; the site renders it from `catalog.json`.
 
 ## What is in the interface
 
-- **Cover cards**: real PS1 box art, big index number, year, disc size in whole MB
+- **Cover cards**: real PS1 box art, big index number, year, disc size in whole MB, horizontal scroll as the library grows
 - **Instant load**: choosing a game starts immediately, no start button
 - **Loading screen**: blurred cover art, title, year and size, progress bar with percent, `downloaded / total MB`, estimated time left and speed, plus a visual controller with the game's control legend read from `catalog.json`
 - **Cached icon**: games already saved in browser memory show a green check badge on their cover
@@ -39,11 +34,12 @@ The GitHub Pages repo only holds the static shell and EmulatorJS.
 - **Player HUD**: title, game download size (download icon) and storage used in this browser (memory card icon), all in whole MB
 - **Phone**: touch gamepad with D-pad, face buttons, L1/L2/R1/R2, Start and Select; portrait shows a rotate icon
 - **Keyboard**: `←` `→` choose, `Enter` play, `S` settings
-- **Self-hosted fonts**, no analytics, no external calls besides CloudFront assets
+- **Icon**: SVG favicon, PNG touch icons and web manifest
+- **Self-hosted fonts**, no analytics, no external calls besides CloudFront disc downloads
 
 ## Catalog metadata
 
-`catalog.json` on CloudFront:
+Each entry in `catalog.json`:
 
 ```json
 {
@@ -55,7 +51,7 @@ The GitHub Pages repo only holds the static shell and EmulatorJS.
       "players": "1-2",
       "url": "https://.../demolition-racer.chd",
       "sizeBytes": 181062937,
-      "cover": "https://.../covers/demolition-racer.webp",
+      "cover": "covers/demolition-racer.webp",
       "accent": "#ff5a2b",
       "accent2": "#ffc247",
       "bg": "#160b07",
@@ -70,6 +66,15 @@ The GitHub Pages repo only holds the static shell and EmulatorJS.
 
 Control ids map to PlayStation buttons and default keyboard keys: `dpad`, `cross`, `circle`, `square`, `triangle`, `l1`, `l2`, `r1`, `r2`, `start`, `select`. The last catalog fetched is cached in localStorage as an offline fallback.
 
+## Add a game
+
+1. Save the box art to `covers/<id>.webp`
+2. Add the game entry to `catalog.json`
+3. Upload the `.chd` to the S3 bucket with `Cache-Control: public, max-age=31536000, immutable`
+4. Commit and push `main`; GitHub Pages redeploys in under a minute
+
+No JavaScript changes are needed.
+
 ## Saves and local data
 
 - Disc images are cached in IndexedDB under `EmulatorJS-roms`
@@ -78,14 +83,6 @@ Control ids map to PlayStation buttons and default keyboard keys: `dpad`, `cross
 - Everything is scoped to the site origin (`https://jibrilsharafi.github.io`)
 - Deleting a disc from the library frees the cached game data; memory card saves stay until you clear site data or use the emulator menu
 - Use **Export Save File** and **Import Save File** in the emulator menu to back up or move saves
-
-## Add a game
-
-1. Upload the `.chd` and cover image to the S3 bucket with `Cache-Control: public, max-age=31536000, immutable`
-2. Add the game entry to `catalog.json` and upload it with `Cache-Control: public, max-age=30, must-revalidate`
-3. No site deploy needed; the library reads the catalog on load
-
-The card row scrolls horizontally as the library grows.
 
 ## Run locally
 
@@ -100,9 +97,12 @@ Open http://127.0.0.1:8080/. `start.bat` does the same on Windows.
 ```
 index.html      game-select library with cache detection and delete
 play.html       player page, loading screen and touch gamepad
-catalog.js      loads catalog.json from CloudFront with localStorage fallback
+catalog.json    game metadata read at runtime
+catalog.js      catalog loader with localStorage fallback
 app.js          settings sheet, volume, storage, cache and gamepad helpers
 styles.css      shared tokens, fonts, dialog and visual gamepad
+covers/         real PS1 box art
+favicon.svg, apple-touch-icon.png, icon-192.png, icon-512.png, site.webmanifest
 fonts/          self-hosted Russo One and Barlow
 data/           EmulatorJS runtime and PSX core
 docs/           play button, demo gif

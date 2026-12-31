@@ -1,0 +1,157 @@
+{
+  "updated": "2026-12-31",
+  "games": {
+    "demolition-racer": {
+      "title": "Demolition Racer",
+      "year": 1999,
+      "description": "Vehicular combat racing where every wreck scores points. Race to the finish and take out as many rivals as you can.",
+      "players": "1-2",
+      "url": "https://d2h0lhqc7e5zhv.cloudfront.net/demolition-racer.chd",
+      "sizeBytes": 181062937,
+      "cover": "covers/demolition-racer.webp",
+      "accent": "#ff5a2b",
+      "accent2": "#ffc247",
+      "bg": "#160b07",
+      "controls": [
+        { "id": "dpad", "label": "Steer" },
+        { "id": "cross", "label": "Accelerate" },
+        { "id": "square", "label": "Brake" },
+        { "id": "circle", "label": "Horn" },
+        { "id": "triangle", "label": "Camera" },
+        { "id": "l2", "label": "Handbrake" },
+        { "id": "r2", "label": "Rear view" },
+        { "id": "start", "label": "Pause" }
+      ]
+    },
+    "twisted-metal-2": {
+      "title": "Twisted Metal 2",
+      "year": 1996,
+      "description": "Pick a driver and a weapon and blast through arenas and cities around the world. More cars, more modes and more destruction.",
+      "players": "1-2",
+      "url": "https://d2h0lhqc7e5zhv.cloudfront.net/twisted-metal-2.chd",
+      "sizeBytes": 477446992,
+      "cover": "covers/twisted-metal-2.webp",
+      "accent": "#7b4dff",
+      "accent2": "#18d7f0",
+      "bg": "#0d0a1c",
+      "controls": [
+        { "id": "dpad", "label": "Steer" },
+        { "id": "square", "label": "Accelerate" },
+        { "id": "circle", "label": "Brake" },
+        { "id": "triangle", "label": "Turbo" },
+        { "id": "l1", "label": "Weapons" },
+        { "id": "l2", "label": "Fire weapon" },
+        { "id": "r2", "label": "Machine guns" },
+        { "id": "start", "label": "Pause" }
+      ]
+    },
+    "castlevania-sotn": {
+      "title": "Castlevania: Symphony of the Night",
+      "year": 1997,
+      "description": "Dracula's castle returns as a sprawling side-scrolling adventure. Play as Alucard, explore hidden rooms, level up and uncover the inverted castle.",
+      "players": "1",
+      "url": "https://d2h0lhqc7e5zhv.cloudfront.net/castlevania-sotn.chd",
+      "sizeBytes": 384686874,
+      "cover": "covers/castlevania-sotn.webp",
+      "accent": "#b5253b",
+      "accent2": "#e6b85c",
+      "bg": "#10060a",
+      "controls": [
+        { "id": "dpad", "label": "Move" },
+        { "id": "cross", "label": "Jump" },
+        { "id": "square", "label": "Attack" },
+        { "id": "circle", "label": "Use item" },
+        { "id": "triangle", "label": "Back dash" },
+        { "id": "l1", "label": "Mist" },
+        { "id": "r1", "label": "Bat" },
+        { "id": "start", "label": "Pause" }
+      ]
+    },
+    "tekken-3": {
+      "title": "Tekken 3",
+      "year": 1998,
+      "description": "The third tournament brings faster fights, new fighters and a huge roster. Master combos and throws in the arcade fighting classic.",
+      "players": "1-2",
+      "url": "https://d2h0lhqc7e5zhv.cloudfront.net/tekken-3.chd",
+      "sizeBytes": 459374881,
+      "cover": "covers/tekken-3.webp",
+      "accent": "#d93a2b",
+      "accent2": "#f2b632",
+      "bg": "#120807",
+      "controls": [
+        { "id": "dpad", "label": "Move" },
+        { "id": "square", "label": "Left punch" },
+        { "id": "triangle", "label": "Right punch" },
+        { "id": "cross", "label": "Left kick" },
+        { "id": "circle", "label": "Right kick" },
+        { "id": "start", "label": "Pause" }
+      ]
+    },
+    "spyro-the-dragon": {
+      "title": "Spyro the Dragon",
+      "year": 1998,
+      "description": "A young purple dragon races through colorful worlds to free trapped dragons and recover stolen treasure.",
+      "players": "1",
+      "url": "https://d2h0lhqc7e5zhv.cloudfront.net/spyro-the-dragon.chd",
+      "sizeBytes": 351701778,
+      "cover": "covers/spyro-the-dragon.webp",
+      "accent": "#7b3fe4",
+      "accent2": "#ffcc33",
+      "bg": "#0d0820",
+      "controls": [
+        { "id": "dpad", "label": "Move" },
+        { "id": "cross", "label": "Jump" },
+        { "id": "square", "label": "Charge" },
+        { "id": "circle", "label": "Flame" },
+        { "id": "triangle", "label": "Drop glide" },
+        { "id": "l1", "label": "Roll" },
+        { "id": "r1", "label": "Roll" },
+        { "id": "start", "label": "Pause" }
+      ]
+    },
+    "crash-bandicoot-2": {
+      "title": "Crash Bandicoot 2: Cortex Strikes Back",
+      "year": 1997,
+      "description": "Crash is back to collect crystals and stop Cortex again, with spin attacks, slides and wild 3D platforming across 27 levels.",
+      "players": "1",
+      "url": "https://d2h0lhqc7e5zhv.cloudfront.net/crash-bandicoot-2.chd",
+      "sizeBytes": 98488744,
+      "cover": "covers/crash-bandicoot-2.webp",
+      "accent": "#ff7a1a",
+      "accent2": "#38bdf8",
+      "bg": "#160c05",
+      "controls": [
+        { "id": "dpad", "label": "Move" },
+        { "id": "cross", "label": "Jump" },
+        { "id": "square", "label": "Spin" },
+        { "id": "circle", "label": "Crouch / Slide" },
+        { "id": "triangle", "label": "Inventory" },
+        { "id": "r1", "label": "Slide" },
+        { "id": "start", "label": "Pause" }
+      ]
+    },
+    "tony-hawks-pro-skater-2": {
+      "title": "Tony Hawk's Pro Skater 2",
+      "year": 2000,
+      "description": "Skate through iconic levels, chain massive trick combos and build your own skater in the definitive PlayStation skateboarding game.",
+      "players": "1-2",
+      "url": "https://d2h0lhqc7e5zhv.cloudfront.net/tony-hawks-pro-skater-2.chd",
+      "sizeBytes": 463106732,
+      "cover": "covers/tony-hawks-pro-skater-2.webp",
+      "accent": "#0e9f6e",
+      "accent2": "#ffd166",
+      "bg": "#06130f",
+      "controls": [
+        { "id": "dpad", "label": "Move" },
+        { "id": "cross", "label": "Ollie" },
+        { "id": "square", "label": "Flip trick" },
+        { "id": "circle", "label": "Grab trick" },
+        { "id": "triangle", "label": "Grind" },
+        { "id": "l1", "label": "Fast spin" },
+        { "id": "r1", "label": "Fast spin" },
+        { "id": "r2", "label": "Switch stance" },
+        { "id": "start", "label": "Pause" }
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var CATALOG_URL = "https://d2h0lhqc7e5zhv.cloudfront.net/catalog.json";
+  var CATALOG_URL = "catalog.json";
   var CACHE_KEY = "ps1-online-catalog";
   var pending = null;
 
