@@ -14,7 +14,8 @@
     .app {
       height: 100dvh;
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
       background:
         radial-gradient(900px 480px at 75% -10%, rgba(123, 77, 255, 0.18), transparent 62%),
         radial-gradient(700px 420px at 8% -12%, rgba(255, 90, 43, 0.12), transparent 60%),
@@ -55,6 +56,9 @@
     .icon-only { width: 38px; padding: 0 !important; }
 
     .stage {
+      position: relative;
+      min-width: 0;
+      width: 100%;
       min-height: 0;
       display: flex;
       flex-direction: column;
@@ -63,19 +67,52 @@
 
     .game-row {
       flex: 1;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
       min-height: 0;
       display: flex;
       gap: 16px;
       align-items: stretch;
       overflow-x: auto;
       overflow-y: hidden;
-      padding: 4px 2px 10px;
-      margin: -4px -2px -10px;
+      padding: 4px 2px 12px;
+      margin: -4px -2px -12px;
       scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+      scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
     }
-    .game-row::-webkit-scrollbar { height: 6px; }
-    .game-row::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
+    .game-row::-webkit-scrollbar { height: 8px; }
+    .game-row::-webkit-scrollbar-track { background: transparent; }
+    .game-row::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.32); border-radius: 4px; }
+    .row-btn {
+      position: absolute;
+      top: 48%;
+      transform: translateY(-50%);
+      z-index: 6;
+      display: inline-grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: rgba(10, 11, 16, 0.78);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .row-btn:hover { background: rgba(30, 32, 44, 0.95); }
+    .row-btn:active { transform: translateY(-50%) scale(0.94); }
+    .row-btn[hidden] { display: none; }
+    .row-btn svg { width: 20px; height: 20px; }
+    .row-prev { left: 6px; }
+    .row-next { right: 6px; }
     .game {
       position: relative;
       flex: 1 1 0;
@@ -284,9 +321,10 @@
         scroll-snap-type: x mandatory;
         gap: 12px;
         margin: 0 -14px;
-        padding: 4px 14px 8px;
+        padding: 4px 14px 10px;
         scrollbar-width: none;
       }
+      .row-btn { display: none; }
       .game-row::-webkit-scrollbar { display: none; }
       .game {
         flex: 0 0 86vw;
@@ -333,7 +371,13 @@
     </header>
 
     <main class="stage">
+      <button type="button" class="row-btn row-prev" id="row-prev" aria-label="Previous games" title="Previous games" hidden>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6"/></svg>
+      </button>
       <div class="game-row" id="game-row"></div>
+      <button type="button" class="row-btn row-next" id="row-next" aria-label="Next games" title="Next games" hidden>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
+      </button>
 
       <footer class="control-bar">
         <div class="device-info" id="device-info" title="On this device" aria-label="Storage on this device">
@@ -429,6 +473,34 @@
       });
       if (cards.length) select(0, false);
 
+      // Desktop wheel + arrow scrolling for the horizontal game row.
+      var prevBtn = document.getElementById("row-prev");
+      var nextBtn = document.getElementById("row-next");
+      function updateRowNav() {
+        var overflow = row.scrollWidth - row.clientWidth > 4;
+        prevBtn.hidden = !overflow || row.scrollLeft <= 4;
+        nextBtn.hidden = !overflow || row.scrollLeft >= row.scrollWidth - row.clientWidth - 4;
+      }
+      function scrollRowBy(dir) {
+        var amount = Math.max(360, Math.round(row.clientWidth * 0.7));
+        row.scrollBy({ left: dir * amount, behavior: "smooth" });
+      }
+      prevBtn.addEventListener("click", function () { scrollRowBy(-1); });
+      nextBtn.addEventListener("click", function () { scrollRowBy(1); });
+      row.addEventListener("scroll", updateRowNav, { passive: true });
+      window.addEventListener("resize", updateRowNav);
+      row.addEventListener("wheel", function (e) {
+        if (row.scrollWidth <= row.clientWidth + 2) return;
+        var delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (!delta) return;
+        if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+          e.preventDefault();
+          row.scrollLeft += delta * 1.4;
+        }
+      }, { passive: false });
+      updateRowNav();
+      setTimeout(updateRowNav, 200);
+
       var ui = PS1Online.initUI({ playerMode: false });
       document.addEventListener("keydown", function (e) {
         if (ui.dialog.open) return;
@@ -464,6 +536,7 @@
         if (!document.hidden) { refreshStorage(); refreshCacheState(); }
       });
       setInterval(refreshStorage, 6000);
+      setTimeout(updateRowNav, 300);
       }).catch(function () {
         var row = document.getElementById("game-row");
         row.innerHTML = '<button type="button" class="ps-top-btn retry-btn" aria-label="Reload" title="Reload">' +
