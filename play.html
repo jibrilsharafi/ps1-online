@@ -19,13 +19,14 @@
         var(--game-bg, #0d0e14) !important;
     }
     body #game .ejs_game { background: transparent !important; }
+    #game .ejs_loading_text { display: none; }
 
     .top-ui {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 60;
+      z-index: 90;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -38,8 +39,7 @@
     body.playing .top-ui { opacity: 0.55; }
     body.playing .top-ui:hover, body.playing .top-ui:focus-within { opacity: 1; }
     .top-ui > * { pointer-events: auto; }
-    .top-ui .ps-top-btn { min-height: 36px; font-size: 12px; padding: 0 12px; background: rgba(8, 9, 13, 0.72); }
-    .top-ui .icon-only { width: 36px; padding: 0; }
+    .top-ui .ps-top-btn { min-height: 36px; width: 36px; font-size: 12px; padding: 0; background: rgba(8, 9, 13, 0.72); }
     .top-actions { display: flex; align-items: center; gap: 6px; }
     .game-hud {
       position: absolute;
@@ -59,93 +59,124 @@
       color: var(--muted);
       white-space: nowrap;
       pointer-events: none;
-      max-width: calc(100vw - 300px);
+      max-width: calc(100vw - 240px);
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .game-hud b { color: var(--text); font-weight: 600; }
     .game-hud .sep { opacity: 0.45; }
-    .hud-storage { display: inline-flex; align-items: center; gap: 5px; }
-    .hud-storage svg { width: 13px; height: 13px; }
+    .hud-metric { display: inline-flex; align-items: center; gap: 4px; }
+    .hud-metric svg { width: 13px; height: 13px; opacity: 0.8; flex: 0 0 auto; }
 
-    .boot-banner {
+    /* Loading screen */
+    .loader {
       position: fixed;
       inset: 0;
-      z-index: 2;
+      z-index: 80;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--game-bg, #0d0e14);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0.45s;
+    }
+    .loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 32%;
+      filter: saturate(1.05) brightness(0.48) blur(1px);
+      transform: scale(1.05);
+    }
+    .loader-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(760px 480px at 50% 26%, rgba(8, 9, 13, 0.2), transparent 72%),
+        linear-gradient(180deg, rgba(6, 7, 11, 0.52) 0%, rgba(6, 7, 11, 0.8) 100%);
+    }
+    .loader-inner {
+      position: relative;
+      z-index: 1;
+      width: min(760px, calc(100vw - 36px));
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 84px 24px 150px;
+      gap: 18px;
       text-align: center;
-      pointer-events: none;
-      transition: opacity 0.35s;
     }
-    body.playing .boot-banner { opacity: 0; visibility: hidden; }
-    .boot-title {
+    .loader-head { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .loader-title {
       margin: 0;
       font-family: var(--display);
       font-weight: 400;
-      font-size: clamp(36px, 7.2vw, 82px);
-      line-height: 0.95;
+      font-size: clamp(38px, 6.6vw, 78px);
+      line-height: 0.94;
       letter-spacing: 0.005em;
       text-transform: uppercase;
       text-wrap: balance;
-      max-width: 15ch;
+      max-width: 14ch;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
     }
-    .boot-meta {
-      margin: 0;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-    }
-    .boot-meta span {
+    .loader-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+    .loader-meta span {
       padding: 5px 10px;
       border-radius: 7px;
       border: 1px solid var(--line);
-      background: rgba(8, 9, 13, 0.55);
+      background: rgba(8, 9, 13, 0.58);
       font-size: 12px;
       font-weight: 600;
       color: #ece9e1;
     }
-
-    /* EmulatorJS pre-start surface */
-    #game .ejs_start_button {
-      background: var(--accent) !important;
-      color: #15110a !important;
-      font-family: var(--display) !important;
-      font-size: 18px !important;
-      letter-spacing: 0.05em;
-      text-shadow: none !important;
-      padding: 16px 30px !important;
-      min-height: 54px;
-      height: auto;
-      line-height: 1.1 !important;
-      border-radius: 13px;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42), 0 18px 36px rgba(0, 0, 0, 0.45);
-      animation: start-pulse 1.9s ease-in-out infinite;
+    .loader-meta .rating-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px 2px 5px;
+      font-size: 9px;
+      letter-spacing: 0.06em;
     }
-    @keyframes start-pulse {
-      0%, 100% { transform: translateX(-50%) scale(1); }
-      50% { transform: translateX(-50%) scale(1.035); }
-    }
-    #game .ejs_loading_text {
-      bottom: 24px;
-      max-width: calc(100vw - 32px);
-      padding: 9px 15px;
+    .loader-meta .rating-box b { font-family: var(--display); font-size: 15px; font-weight: 400; line-height: 1; }
+    .loader-progress { width: min(460px, 100%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .loader-bar {
+      width: 100%;
+      height: 10px;
       border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(8, 9, 13, 0.8);
-      color: #fff;
-      font-family: var(--body);
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.35;
-      text-align: center;
-      text-shadow: none;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
     }
+    .loader-bar i {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent, #ffc247);
+      transition: width 0.25s ease;
+    }
+    .loader-nums {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      font-family: var(--display);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+    .loader-nums b { font-weight: 400; font-size: 22px; color: var(--accent2, #ffc247); }
+    .loader-pad { width: min(420px, 100%); }
+    .loader-pad .visual-pad {
+      background: rgba(8, 9, 13, 0.58);
+      border-color: rgba(255, 255, 255, 0.16);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .loader-pad .visual-pad kbd { background: rgba(255, 255, 255, 0.08); }
 
     .rotate-hint {
       display: none;
@@ -227,10 +258,7 @@
       letter-spacing: 0.08em;
     }
     body #game .ejs_dpad_main { opacity: 1; }
-    body #game .ejs_dpad_bar {
-      background: rgba(10, 11, 16, 0.46);
-      border: 1.5px solid rgba(255, 255, 255, 0.36);
-    }
+    body #game .ejs_dpad_bar { background: rgba(10, 11, 16, 0.46); border: 1.5px solid rgba(255, 255, 255, 0.36); }
     body #game .ejs_dpad_horizontal { height: 46px; border-radius: 13px; }
     body #game .ejs_dpad_vertical { width: 46px; border-radius: 13px; }
     body #game .ejs_dpad_horizontal::before { border-width: 8px; border-right-color: rgba(255, 255, 255, 0.85); }
@@ -239,18 +267,20 @@
     body #game .ejs_dpad_vertical::after { border-width: 8px; border-top-color: rgba(255, 255, 255, 0.85); }
 
     @media (max-width: 760px) {
-      .game-hud { max-width: calc(100vw - 220px); font-size: 11px; padding: 0 10px; gap: 5px; }
+      .game-hud { max-width: calc(100vw - 180px); font-size: 11px; padding: 0 10px; gap: 5px; }
       .hud-storage, .hud-storage-sep { display: none; }
-      .top-ui .ps-top-btn { min-height: 38px; width: 38px; padding: 0; }
+      .top-ui .ps-top-btn { min-height: 38px; width: 38px; }
     }
-    @media (max-height: 460px) {
-      .boot-banner { padding: 52px 16px 92px; gap: 6px; }
-      .boot-title { font-size: clamp(28px, 8vh, 44px); }
-      .boot-meta span { font-size: 11px; padding: 3px 8px; }
+    @media (max-height: 520px) {
+      .loader-inner { gap: 10px; }
+      .loader-title { font-size: clamp(26px, 7vh, 40px); }
+      .loader-meta span { font-size: 11px; padding: 3px 8px; }
+      .loader-progress { width: min(360px, 100%); gap: 5px; }
+      .loader-nums b { font-size: 18px; }
+      .loader-pad { width: min(360px, 100%); transform: scale(0.8); transform-origin: top center; margin-bottom: -42px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      #game .ejs_start_button { animation: none; }
-      .top-ui, .boot-banner { transition: none; }
+      .top-ui, .loader, .loader-bar i, .game-cover { transition: none; }
     }
   </style>
 </head>
@@ -270,7 +300,22 @@
     </div>
   </div>
 
-  <div class="boot-banner" id="boot-banner" aria-hidden="true"></div>
+  <section class="loader" id="loader" aria-live="polite">
+    <img class="loader-cover" id="loader-cover" alt="">
+    <div class="loader-shade"></div>
+    <div class="loader-inner">
+      <header class="loader-head">
+        <h1 class="loader-title" id="loader-title"></h1>
+        <div class="loader-meta" id="loader-meta"></div>
+      </header>
+      <div class="loader-progress">
+        <div class="loader-bar"><i id="loader-bar-fill"></i></div>
+        <div class="loader-nums"><b id="loader-pct">0%</b><span id="loader-mb"></span></div>
+      </div>
+      <div class="loader-pad" id="loader-pad"></div>
+    </div>
+  </section>
+
   <div id="game"></div>
 
   <div class="rotate-hint" role="status">
@@ -292,19 +337,43 @@
       document.documentElement.style.setProperty("--accent", game.accent);
       document.documentElement.style.setProperty("--accent2", game.accent2);
       document.documentElement.style.setProperty("--game-bg", game.bg || "#0d0e14");
-      var accent = game.accent;
 
       var sizeText = PS1Online.formatMB(game.sizeBytes);
       var hud = document.getElementById("game-hud");
-      hud.innerHTML = '<b>' + game.title + '</b><span class="sep">·</span><span>' + sizeText + '</span>' +
-        '<span class="sep hud-storage-sep">·</span><span class="hud-storage" title="On this device" aria-label="Storage on this device">' +
+      hud.innerHTML = '<b>' + game.title + '</b><span class="sep">·</span>' +
+        '<span class="hud-metric" title="Game download size" aria-label="Game download size">' +
+        '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.8 7l3.2 3.2L11.2 7M3 13h10"/></svg>' +
+        '<span>' + sizeText + '</span></span>' +
+        '<span class="sep hud-storage-sep">·</span><span class="hud-metric hud-storage" title="Storage used in this browser" aria-label="Storage used on this device">' +
         '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5 2.5v4M8 2.5v4M11 2.5v4"/></svg>' +
         '<b id="hud-storage-used">...</b></span>';
 
-      var banner = document.getElementById("boot-banner");
-      banner.innerHTML =
-        '<h1 class="boot-title">' + game.title + '</h1>' +
-        '<p class="boot-meta"><span>' + game.year + '</span><span>' + sizeText + '</span></p>';
+      document.getElementById("loader-cover").src = game.cover;
+      document.getElementById("loader-title").textContent = game.title;
+      document.getElementById("loader-meta").innerHTML =
+        '<span>' + game.year + '</span>' +
+        '<span class="rating-box" title="ESRB rating"><b>' + game.rating + '</b>ESRB</span>' +
+        '<span>' + sizeText + '</span>';
+      document.getElementById("loader-pad").innerHTML = PS1Online.padHTML();
+
+      var loader = document.getElementById("loader");
+      var barFill = document.getElementById("loader-bar-fill");
+      var pctEl = document.getElementById("loader-pct");
+      var mbEl = document.getElementById("loader-mb");
+      var loaderDone = false;
+      pctEl.textContent = "0%";
+      mbEl.textContent = "0 / " + sizeText;
+
+      function setLoaderProgress(loaded, total) {
+        if (!total) {
+          mbEl.textContent = PS1Online.formatMB(loaded);
+          return;
+        }
+        var pct = Math.min(100, Math.max(0, Math.floor(loaded / total * 100)));
+        barFill.style.width = pct + "%";
+        pctEl.textContent = pct + "%";
+        mbEl.textContent = PS1Online.formatMB(loaded) + " / " + PS1Online.formatMB(total);
+      }
 
       var storageEls = [document.getElementById("hud-storage-used")];
       function refreshStorage() {
@@ -348,24 +417,28 @@
         else if (target.requestFullscreen) target.requestFullscreen().catch(function () {});
       });
 
-      // Show downloaded MB / total MB in EmulatorJS progress messages.
+      function resumeAudio() {
+        var em = window.EJS_emulator;
+        var ctx = em && em.gameManager && em.gameManager.Module && em.gameManager.Module.AL && em.gameManager.Module.AL.currentCtx;
+        if (ctx && ctx.state === "suspended") {
+          try { ctx.resume(); } catch (e) {}
+        }
+      }
+      ["pointerdown", "touchstart", "keydown", "click"].forEach(function (ev) {
+        window.addEventListener(ev, resumeAudio, { passive: true, capture: true });
+      });
+
+      // Feed the loading screen from the disc download progress.
       var origAdd = XMLHttpRequest.prototype.addEventListener;
       XMLHttpRequest.prototype.addEventListener = function (type, listener, options) {
         if (type === "progress" && typeof listener === "function") {
           var wrapped = function (ev) {
             listener.call(this, ev);
             try {
-              if (ev && ev.lengthComputable && ev.total > 0) {
+              if (!loaderDone && ev && ev.lengthComputable && ev.total > 0) {
                 var em = window.EJS_emulator;
-                var el = em && em.textElem;
-                var txt = el && el.innerText;
-                var m = txt && txt.match(/^Download Game (Data|BIOS|Core)/);
-                if (m) {
-                  var pct = Math.floor(ev.loaded / ev.total * 100);
-                  var digits = ev.total < 10 * 1048576 ? 2 : 1;
-                  el.innerText = "Download Game " + m[1] + " " + pct + "% (" +
-                    PS1Online.formatMB(ev.loaded, digits) + " / " + PS1Online.formatMB(ev.total, digits) + ")";
-                }
+                var txt = (em && em.textElem && em.textElem.innerText) || "";
+                if (txt.indexOf("Download Game Data") === 0) setLoaderProgress(ev.loaded, ev.total);
               }
             } catch (e) {}
           };
@@ -375,7 +448,10 @@
       };
 
       window.EJS_onGameStart = function () {
+        loaderDone = true;
+        barFill.style.width = "100%";
         document.body.classList.add("playing");
+        loader.classList.add("is-done");
         var em = window.EJS_emulator;
         var v = PS1Online.getVolume();
         if (em) {
@@ -392,8 +468,7 @@
       EJS_biosUrl = "https://d2h0lhqc7e5zhv.cloudfront.net/scph1001.bin";
       EJS_gameName = game.title;
       EJS_pathtodata = "data/";
-      EJS_startOnLoaded = false;
-      EJS_startButtonName = "Press Start";
+      EJS_startOnLoaded = true;
       EJS_language = "en-US";
       EJS_disableAutoLang = true;
       EJS_volume = PS1Online.getVolume();
@@ -410,9 +485,9 @@
         { type: "button", text: "SELECT", id: "select", location: "center", left: -26, top: 0, input_value: 2, fontSize: 10, block: true },
         { type: "button", text: "START", id: "start", location: "center", left: 82, top: 0, input_value: 3, fontSize: 10, block: true }
       ];
-      var loader = document.createElement("script");
-      loader.src = "data/loader.js";
-      document.body.appendChild(loader);
+      var loaderScript = document.createElement("script");
+      loaderScript.src = "data/loader.js";
+      document.body.appendChild(loaderScript);
     })();
   </script>
 </body>
