@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="112" viewBox="0 0 560 112">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#20222e"/>
+      <stop offset="1" stop-color="#0b0c11"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff5a2b"/>
+      <stop offset="1" stop-color="#ffc247"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="552" height="104" rx="24" fill="url(#bg)" stroke="url(#edge)" stroke-width="4"/>
+  <circle cx="72" cy="56" r="30" fill="#ffc247"/>
+  <path d="M62 40l24 16-24 16z" fill="#15110a"/>
+  <text x="124" y="73" font-family="'Arial Black', Impact, sans-serif" font-size="44" font-weight="900" letter-spacing="2" fill="#ffffff">PLAY NOW</text>
+  <path d="M462 56h48M494 38l18 18-18 18" fill="none" stroke="#ffc247" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
