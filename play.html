@@ -5,83 +5,281 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Loading · ps1-online</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
   <style>
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      overflow: hidden;
-    }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #07080b; }
     #game {
       width: 100vw;
-      height: 100vh;
+      height: 100dvh;
     }
-    .back-link, .repo-badge, .status-pill {
+    body #game.ejs_parent {
+      background:
+        radial-gradient(820px 520px at 82% 6%, color-mix(in srgb, var(--accent2) 26%, transparent), transparent 62%),
+        radial-gradient(720px 460px at 10% 94%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 64%),
+        var(--game-bg, #0d0e14) !important;
+    }
+    body #game .ejs_game { background: transparent !important; }
+
+    .top-ui {
       position: fixed;
-      top: 10px;
-      z-index: 9999;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.25s;
+    }
+    body.playing .top-ui { opacity: 0.55; }
+    body.playing .top-ui:hover, body.playing .top-ui:focus-within { opacity: 1; }
+    .top-ui > * { pointer-events: auto; }
+    .top-ui .ps-top-btn { min-height: 36px; font-size: 12px; padding: 0 12px; background: rgba(8, 9, 13, 0.72); }
+    .top-ui .icon-only { width: 36px; padding: 0; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .game-hud {
+      position: absolute;
+      left: 50%;
+      top: max(10px, env(safe-area-inset-top));
+      transform: translateX(-50%);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 13px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.55);
-      color: #fff;
-      font: 500 12px/1 system-ui, sans-serif;
-      text-decoration: none;
-      opacity: 0.65;
-      transition: opacity 0.15s;
+      border: 1px solid var(--line);
+      background: rgba(8, 9, 13, 0.72);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
       white-space: nowrap;
-    }
-    .back-link:hover, .repo-badge:hover { opacity: 1; }
-    .back-link { left: 12px; }
-    .repo-badge { right: 12px; }
-    .status-pill {
-      left: 50%;
-      transform: translateX(-50%);
       pointer-events: none;
-      max-width: calc(100vw - 360px);
+      max-width: calc(100vw - 300px);
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .game-hud b { color: var(--text); font-weight: 600; }
+    .game-hud .sep { opacity: 0.45; }
+    .hud-storage { display: inline-flex; align-items: center; gap: 5px; }
+    .hud-storage svg { width: 13px; height: 13px; }
+
+    .boot-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 84px 24px 150px;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.35s;
+    }
+    body.playing .boot-banner { opacity: 0; visibility: hidden; }
+    .boot-title {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(36px, 7.2vw, 82px);
+      line-height: 0.95;
+      letter-spacing: 0.005em;
+      text-transform: uppercase;
+      text-wrap: balance;
+      max-width: 15ch;
+    }
+    .boot-meta {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .boot-meta span {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: rgba(8, 9, 13, 0.55);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ece9e1;
+    }
+
+    /* EmulatorJS pre-start surface */
+    #game .ejs_start_button {
+      background: var(--accent) !important;
+      color: #15110a !important;
+      font-family: var(--display) !important;
+      font-size: 18px !important;
+      letter-spacing: 0.05em;
+      text-shadow: none !important;
+      padding: 16px 30px !important;
+      min-height: 54px;
+      height: auto;
+      line-height: 1.1 !important;
+      border-radius: 13px;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42), 0 18px 36px rgba(0, 0, 0, 0.45);
+      animation: start-pulse 1.9s ease-in-out infinite;
+    }
+    @keyframes start-pulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.035); }
+    }
+    #game .ejs_loading_text {
+      bottom: 24px;
+      max-width: calc(100vw - 32px);
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(8, 9, 13, 0.8);
+      color: #fff;
+      font-family: var(--body);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      text-shadow: none;
+    }
+
     .rotate-hint {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 10000;
-      background: #07070c;
-      color: #f4f4f8;
+      z-index: 100;
+      background: var(--bg);
+      color: var(--text);
       align-items: center;
       justify-content: center;
+      flex-direction: column;
+      gap: 16px;
       text-align: center;
-      padding: 24px;
-      font: 600 16px/1.5 system-ui, sans-serif;
+      padding: 28px;
     }
+    .rotate-hint svg { width: 54px; height: 54px; color: var(--sun); }
+    .rotate-hint strong { font-family: var(--display); font-weight: 400; font-size: 22px; text-transform: uppercase; letter-spacing: 0.04em; }
     @media (orientation: portrait) and (pointer: coarse) {
       .rotate-hint { display: flex; }
     }
+
+    /* Touch gamepad */
+    body #game .ejs_virtualGamepad_parent { bottom: 10px; }
+    body #game .ejs_virtualGamepad_left,
+    body #game .ejs_virtualGamepad_right {
+      bottom: 10px;
+      width: 150px;
+      height: 150px;
+      pointer-events: auto;
+    }
+    body #game .ejs_virtualGamepad_left { left: max(14px, env(safe-area-inset-left)); }
+    body #game .ejs_virtualGamepad_right { right: max(14px, env(safe-area-inset-right)); }
+    body #game .ejs_virtualGamepad_bottom {
+      bottom: max(8px, env(safe-area-inset-bottom));
+      width: 136px;
+      margin-left: -68px;
+    }
+    body #game .ejs_virtualGamepad_button {
+      width: 54px;
+      height: 54px;
+      line-height: 52px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      background: rgba(10, 11, 16, 0.46);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      touch-action: none;
+      transition: transform 0.08s, background 0.08s;
+    }
+    body #game .ejs_virtualGamepad_button_down {
+      background: rgba(255, 255, 255, 0.4);
+      border-color: #fff;
+      transform: scale(0.93);
+    }
+    body #game .ejs_virtualGamepad_button.b_l1,
+    body #game .ejs_virtualGamepad_button.b_l2,
+    body #game .ejs_virtualGamepad_button.b_r1,
+    body #game .ejs_virtualGamepad_button.b_r2 {
+      width: 52px;
+      height: 32px;
+      line-height: 30px;
+      border-radius: 10px;
+      font-size: 11px !important;
+      font-family: var(--body) !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.05em;
+    }
+    body #game .ejs_virtualGamepad_button.b_select,
+    body #game .ejs_virtualGamepad_button.b_start {
+      width: 66px !important;
+      height: 30px !important;
+      line-height: 28px !important;
+      border-radius: 15px;
+      font-size: 10px !important;
+      font-family: var(--body) !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.08em;
+    }
+    body #game .ejs_dpad_main { opacity: 1; }
+    body #game .ejs_dpad_bar {
+      background: rgba(10, 11, 16, 0.46);
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+    }
+    body #game .ejs_dpad_horizontal { height: 46px; border-radius: 13px; }
+    body #game .ejs_dpad_vertical { width: 46px; border-radius: 13px; }
+    body #game .ejs_dpad_horizontal::before { border-width: 8px; border-right-color: rgba(255, 255, 255, 0.85); }
+    body #game .ejs_dpad_horizontal::after { border-width: 8px; border-left-color: rgba(255, 255, 255, 0.85); }
+    body #game .ejs_dpad_vertical::before { border-width: 8px; border-bottom-color: rgba(255, 255, 255, 0.85); }
+    body #game .ejs_dpad_vertical::after { border-width: 8px; border-top-color: rgba(255, 255, 255, 0.85); }
+
     @media (max-width: 760px) {
-      .repo-badge { display: none; }
-      .status-pill {
-        top: 40px;
-        max-width: calc(100vw - 24px);
-        font-size: 11px;
-      }
+      .game-hud { max-width: calc(100vw - 220px); font-size: 11px; padding: 0 10px; gap: 5px; }
+      .hud-storage, .hud-storage-sep { display: none; }
+      .top-ui .ps-top-btn { min-height: 38px; width: 38px; padding: 0; }
+    }
+    @media (max-height: 460px) {
+      .boot-banner { padding: 52px 16px 92px; gap: 6px; }
+      .boot-title { font-size: clamp(28px, 8vh, 44px); }
+      .boot-meta span { font-size: 11px; padding: 3px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #game .ejs_start_button { animation: none; }
+      .top-ui, .boot-banner { transition: none; }
     }
   </style>
 </head>
 <body>
-  <a class="back-link" href="./" title="Back to library">&larr; Library</a>
-  <a class="repo-badge" href="https://github.com/jibrilsharafi/ps1-online" target="_blank" rel="noopener" title="Source on GitHub">
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.27-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>
-    jibrilsharafi/ps1-online
-  </a>
-  <div class="status-pill" id="status-pill">Loading...</div>
-  <div class="rotate-hint">Rotate your phone to landscape to play</div>
+  <div class="top-ui">
+    <a class="ps-top-btn icon-only" href="./" aria-label="Back to games" title="Games">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8h-11M6 4L2 8l4 4"/></svg>
+    </a>
+    <div class="game-hud" id="game-hud" aria-live="off"></div>
+    <div class="top-actions">
+      <button type="button" class="ps-top-btn icon-only" id="fullscreen-btn" aria-label="Fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"/></svg>
+      </button>
+      <button type="button" class="ps-top-btn icon-only" data-settings-open aria-haspopup="dialog" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h5M10 12h4"/><circle cx="10.5" cy="4" r="1.6"/><circle cx="5.5" cy="8" r="1.6"/><circle cx="8.5" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="boot-banner" id="boot-banner" aria-hidden="true"></div>
   <div id="game"></div>
 
+  <div class="rotate-hint" role="status">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="8" width="18" height="32" rx="4"/><path d="M7 24a17 17 0 0 1 4-11M41 24a17 17 0 0 1-4 11"/><path d="M7 17v7h7M41 31v-7h-7"/></svg>
+    <strong>Rotate</strong>
+  </div>
+
   <script src="games.js"></script>
+  <script src="app.js"></script>
   <script>
     (function () {
       var id = new URLSearchParams(window.location.search).get("game");
@@ -91,26 +289,64 @@
         return;
       }
       document.title = game.title + " · ps1-online";
+      document.documentElement.style.setProperty("--accent", game.accent);
+      document.documentElement.style.setProperty("--accent2", game.accent2);
+      document.documentElement.style.setProperty("--game-bg", game.bg || "#0d0e14");
+      var accent = game.accent;
 
-      function formatMB(bytes, digits) {
-        return (bytes / 1048576).toFixed(digits === undefined ? 1 : digits) + " MB";
-      }
-      var pill = document.getElementById("status-pill");
-      var basePill = game.title + " · " + formatMB(game.sizeBytes) + " · Browser storage ";
-      pill.textContent = basePill + "...";
+      var sizeText = PS1Online.formatMB(game.sizeBytes);
+      var hud = document.getElementById("game-hud");
+      hud.innerHTML = '<b>' + game.title + '</b><span class="sep">·</span><span>' + sizeText + '</span>' +
+        '<span class="sep hud-storage-sep">·</span><span class="hud-storage" title="On this device" aria-label="Storage on this device">' +
+        '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5 2.5v4M8 2.5v4M11 2.5v4"/></svg>' +
+        '<b id="hud-storage-used">...</b></span>';
+
+      var banner = document.getElementById("boot-banner");
+      banner.innerHTML =
+        '<h1 class="boot-title">' + game.title + '</h1>' +
+        '<p class="boot-meta"><span>' + game.year + '</span><span>' + sizeText + '</span></p>';
+
+      var storageEls = [document.getElementById("hud-storage-used")];
       function refreshStorage() {
-        if (!navigator.storage || !navigator.storage.estimate) {
-          pill.textContent = basePill + "n/a";
-          return;
-        }
-        navigator.storage.estimate().then(function (est) {
-          pill.textContent = basePill + formatMB(est.usage || 0);
-        }).catch(function () {
-          pill.textContent = basePill + "n/a";
+        PS1Online.storageUsage().then(function (usage) {
+          var text = usage === null ? "n/a" : PS1Online.formatMB(usage);
+          storageEls.forEach(function (el) { if (el) el.textContent = text; });
         });
       }
       refreshStorage();
       setInterval(refreshStorage, 4000);
+
+      var ui = PS1Online.initUI({
+        playerMode: true,
+        onVolumeChange: function (v) {
+          var em = window.EJS_emulator;
+          if (!em) return;
+          em.volume = v;
+          em.muted = v === 0;
+          if (em.Module && em.Module.AL && typeof em.setVolume === "function") em.setVolume(v);
+        },
+        onChangeKeys: function () {
+          var buttons = document.querySelectorAll(".ejs_menu_button");
+          for (var i = 0; i < buttons.length; i++) {
+            if ((buttons[i].textContent || "").toLowerCase().indexOf("control settings") !== -1) {
+              buttons[i].click();
+              return;
+            }
+          }
+        }
+      });
+
+      document.getElementById("fullscreen-btn").addEventListener("click", function () {
+        var em = window.EJS_emulator;
+        var target = document.documentElement;
+        if (document.fullscreenElement) {
+          if (em && typeof em.toggleFullscreen === "function") em.toggleFullscreen(false);
+          else document.exitFullscreen().catch(function () {});
+          return;
+        }
+        if (em && typeof em.toggleFullscreen === "function") em.toggleFullscreen(true);
+        else if (target.requestFullscreen) target.requestFullscreen().catch(function () {});
+      });
 
       // Show downloaded MB / total MB in EmulatorJS progress messages.
       var origAdd = XMLHttpRequest.prototype.addEventListener;
@@ -128,7 +364,7 @@
                   var pct = Math.floor(ev.loaded / ev.total * 100);
                   var digits = ev.total < 10 * 1048576 ? 2 : 1;
                   el.innerText = "Download Game " + m[1] + " " + pct + "% (" +
-                    formatMB(ev.loaded, digits) + " / " + formatMB(ev.total, digits) + ")";
+                    PS1Online.formatMB(ev.loaded, digits) + " / " + PS1Online.formatMB(ev.total, digits) + ")";
                 }
               }
             } catch (e) {}
@@ -138,6 +374,18 @@
         return origAdd.call(this, type, listener, options);
       };
 
+      window.EJS_onGameStart = function () {
+        document.body.classList.add("playing");
+        var em = window.EJS_emulator;
+        var v = PS1Online.getVolume();
+        if (em) {
+          em.volume = v;
+          em.muted = v === 0;
+          if (em.Module && em.Module.AL && typeof em.setVolume === "function") em.setVolume(v);
+        }
+        refreshStorage();
+      };
+
       EJS_player = "#game";
       EJS_core = "psx";
       EJS_gameUrl = game.url;
@@ -145,9 +393,23 @@
       EJS_gameName = game.title;
       EJS_pathtodata = "data/";
       EJS_startOnLoaded = false;
+      EJS_startButtonName = "Press Start";
       EJS_language = "en-US";
       EJS_disableAutoLang = true;
-      EJS_volume = 0.8;
+      EJS_volume = PS1Online.getVolume();
+      EJS_VirtualGamepadSettings = [
+        { type: "dpad", id: "dpad", location: "left", left: 0, top: 0, joystickInput: false, inputValues: [4, 5, 6, 7] },
+        { type: "button", text: "L2", id: "l2", location: "left", left: 2, top: -48, input_value: 12, fontSize: 11 },
+        { type: "button", text: "L1", id: "l1", location: "left", left: 80, top: -48, input_value: 10, fontSize: 11 },
+        { type: "button", text: "R1", id: "r1", location: "right", right: 80, top: -48, input_value: 11, fontSize: 11 },
+        { type: "button", text: "R2", id: "r2", location: "right", right: 2, top: -48, input_value: 13, fontSize: 11 },
+        { type: "button", text: "△", id: "triangle", location: "right", left: 48, top: 0, input_value: 9, fontSize: 22, bold: true },
+        { type: "button", text: "○", id: "circle", location: "right", left: 96, top: 48, input_value: 8, fontSize: 22, bold: true },
+        { type: "button", text: "✕", id: "cross", location: "right", left: 48, top: 96, input_value: 0, fontSize: 22, bold: true },
+        { type: "button", text: "□", id: "square", location: "right", left: 0, top: 48, input_value: 1, fontSize: 22, bold: true },
+        { type: "button", text: "SELECT", id: "select", location: "center", left: -26, top: 0, input_value: 2, fontSize: 10, block: true },
+        { type: "button", text: "START", id: "start", location: "center", left: 82, top: 0, input_value: 3, fontSize: 10, block: true }
+      ];
       var loader = document.createElement("script");
       loader.src = "data/loader.js";
       document.body.appendChild(loader);

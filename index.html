@@ -2,406 +2,357 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ps1-online · PlayStation in the browser</title>
-  <meta name="description" content="Pick a PlayStation game and play it right in your browser. No install, gamepad ready, saves stored locally.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ps1-online · Select game</title>
+  <meta name="description" content="Play PlayStation games in your browser. Pick a game, press start, play. Gamepad, keyboard and touch ready.">
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #07070c;
-      --panel: #11111a;
-      --panel-2: #171725;
-      --line: rgba(255, 255, 255, 0.09);
-      --text: #f4f4f8;
-      --muted: #9a9ab0;
-      --accent: #7c5cff;
-      --accent-2: #22d3ee;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
+    html, body { height: 100%; overflow: hidden; }
+    .app {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr;
       background:
-        radial-gradient(900px 500px at 85% -10%, rgba(124, 92, 255, 0.22), transparent 60%),
-        radial-gradient(700px 400px at 5% 0%, rgba(34, 211, 238, 0.12), transparent 55%),
+        radial-gradient(900px 480px at 75% -10%, rgba(123, 77, 255, 0.18), transparent 62%),
+        radial-gradient(700px 420px at 8% -12%, rgba(255, 90, 43, 0.12), transparent 60%),
         var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; }
-    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
-
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 22px 0;
+      gap: 14px;
+      padding: 16px 30px 8px;
     }
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      font-size: 18px;
     }
     .brand-mark {
-      display: inline-grid;
-      place-items: center;
-      height: 30px;
-      padding: 0 8px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06060a;
-      font-weight: 900;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-    }
-    .repo-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 500;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-    .repo-badge:hover {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .hero { padding: 46px 0 34px; max-width: 760px; }
-    .eyebrow {
-      margin: 0 0 14px;
-      color: var(--accent-2);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 0 0 18px;
-      font-size: clamp(38px, 7vw, 72px);
-      line-height: 0.98;
-      letter-spacing: -0.045em;
-      font-weight: 800;
-    }
-    h1 span {
-      background: linear-gradient(100deg, #a78bfa, #22d3ee);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .lede {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: clamp(15px, 2vw, 18px);
-      line-height: 1.55;
-      max-width: 560px;
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .chips li {
-      padding: 6px 11px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.035);
-      color: #cfcfe0;
-      font-size: 12px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 8px 0 16px;
-    }
-    .section-head h2 {
-      margin: 0;
-      font-size: 13px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .section-head span { color: #6d6d85; font-size: 12px; }
-
-    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
+      place-items: center;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--sun);
+      color: #15110a;
+      font-family: var(--display);
+      font-size: 16px;
+      letter-spacing: 0.03em;
     }
-    .game-card {
+    .brand-name {
+      font-family: var(--display);
+      font-size: 19px;
+      letter-spacing: 0.05em;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-actions .ps-top-btn { min-height: 38px; padding: 0 13px; }
+    .icon-only { width: 38px; padding: 0 !important; }
+
+    .stage {
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--panel);
-      text-decoration: none;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      padding: 6px 30px 14px;
     }
-    .game-card:hover, .game-card:focus-visible {
-      transform: translateY(-4px);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent), 0 18px 40px rgba(0, 0, 0, 0.5);
-      outline: none;
+
+    .game-row {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 16px;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 2px 10px;
+      margin: -4px -2px -10px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
     }
-    .cover {
+    .game-row::-webkit-scrollbar { height: 6px; }
+    .game-row::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
+    .game {
       position: relative;
-      height: 210px;
-      padding: 16px;
+      flex: 1 1 0;
+      min-width: 360px;
       overflow: hidden;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background:
-        radial-gradient(120% 120% at 100% 0%, var(--accent2) 0%, transparent 55%),
-        linear-gradient(140deg, var(--accent) 0%, #14141f 78%);
-      isolation: isolate;
+      padding: clamp(18px, 2.2vw, 30px);
+      border: 2px solid transparent;
+      border-radius: 22px;
+      color: #fff;
+      text-decoration: none;
+      transition: flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s, filter 0.25s, transform 0.25s;
+      filter: saturate(0.82) brightness(0.84);
     }
-    .cover::before {
+    .game::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(110% 85% at 88% 0%, var(--b) 0%, transparent 58%),
+        linear-gradient(165deg, var(--a) 0%, #15141b 76%);
+    }
+    .game::after {
       content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
-      background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 16px);
-      mix-blend-mode: overlay;
+      background: linear-gradient(180deg, transparent 32%, rgba(7, 8, 12, 0.64) 100%);
+      pointer-events: none;
     }
-    .cover::after {
-      content: attr(data-year);
+    .game.selected {
+      flex-grow: 1.55;
+      border-color: rgba(255, 255, 255, 0.92);
+      filter: none;
+      transform: translateY(-3px);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.45);
+    }
+    .game-index {
       position: absolute;
-      right: -8px;
-      bottom: -32px;
-      z-index: -1;
-      font-size: 150px;
-      line-height: 1;
-      font-weight: 900;
-      letter-spacing: -0.06em;
-      color: rgba(0, 0, 0, 0.28);
+      top: 6px;
+      right: 18px;
+      font-family: var(--display);
+      font-size: clamp(72px, 9vw, 138px);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: transparent;
+      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.26);
+      user-select: none;
+      pointer-events: none;
     }
-    .cover-top {
+    .game.selected .game-index { -webkit-text-stroke-color: rgba(255, 255, 255, 0.58); }
+    .game-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
+      flex-wrap: wrap;
       gap: 8px;
+      position: relative;
+      z-index: 1;
     }
-    .platform {
-      padding: 3px 8px;
-      border-radius: 5px;
-      background: rgba(0, 0, 0, 0.45);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
+    .game-platform {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(8, 9, 13, 0.78);
+      font-family: var(--display);
+      font-size: 11px;
+      letter-spacing: 0.06em;
     }
-    .cover-genre {
+    .game-genre {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(8, 9, 13, 0.5);
+      color: #f5f3ee;
       font-size: 11px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.82);
+      letter-spacing: 0.04em;
       text-align: right;
     }
-    .cover-title {
-      font-size: clamp(26px, 4vw, 34px);
+    .game-main { position: relative; z-index: 1; min-width: 0; }
+    .game-title {
+      margin: 0 0 10px;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(32px, 3.7vw, 56px);
       line-height: 0.95;
-      font-weight: 900;
-      letter-spacing: -0.04em;
+      letter-spacing: 0.005em;
       text-transform: uppercase;
       text-wrap: balance;
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 3px 20px rgba(0, 0, 0, 0.35);
     }
-    .card-body {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 12px;
-      padding: 18px;
-    }
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      color: #7f7f99;
+    .game-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .game-meta span {
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: rgba(8, 9, 13, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       font-size: 12px;
+      font-weight: 500;
+      color: #f0ede6;
     }
-    .tagline {
-      margin: 0;
-      color: #c9c9dc;
-      font-size: 14px;
-      line-height: 1.55;
-      flex: 1;
+    .game-foot {
+      position: relative;
+      z-index: 1;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .play-cta {
+    .game-play {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent-2);
+      gap: 9px;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: #f6f4ee;
+      color: #15110a;
+      font-family: var(--display);
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: background 0.2s, transform 0.15s;
     }
-    .play-cta::after { content: "→"; transition: transform 0.15s; }
-    .game-card:hover .play-cta::after { transform: translateX(3px); }
+    .game.selected .game-play { background: var(--b); }
+    .game:hover .game-play { transform: translateX(3px); }
+    .game-play svg { width: 15px; height: 15px; }
 
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin: 44px 0 10px;
-    }
-    .info-card {
-      padding: 18px 18px 20px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--panel-2);
-    }
-    .info-card h3 {
-      margin: 0 0 8px;
-      font-size: 14px;
-      letter-spacing: -0.01em;
-    }
-    .info-card p {
-      margin: 0;
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      min-height: 32px;
+      padding: 10px 2px 0;
       color: var(--muted);
       font-size: 13px;
-      line-height: 1.6;
     }
+    .device-info { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-weight: 500; }
+    .device-info svg { width: 15px; height: 15px; color: var(--muted); }
+    .device-info b { color: var(--text); font-weight: 600; }
 
-    footer {
-      margin-top: 34px;
-      padding: 22px 0 30px;
-      border-top: 1px solid var(--line);
-      color: #6d6d85;
-      font-size: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
+    @media (max-width: 760px) {
+      .topbar { padding: 12px 16px 4px; }
+      .stage { padding: 4px 14px 8px; }
+      .game-row {
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        gap: 12px;
+        margin: 0 -14px;
+        padding: 4px 14px 8px;
+        scrollbar-width: none;
+      }
+      .game-row::-webkit-scrollbar { display: none; }
+      .game {
+        flex: 0 0 86vw;
+        min-width: 0;
+        max-width: 86vw;
+        scroll-snap-align: center;
+        border-radius: 18px;
+        padding: 18px;
+        filter: none;
+        transform: none;
+      }
+      .game.selected { flex-grow: 0; transform: none; box-shadow: none; border-color: rgba(255, 255, 255, 0.5); }
+      .game-index { font-size: 86px; }
+      .game-title { font-size: clamp(30px, 8vw, 42px); }
+      .control-bar { min-height: 28px; padding-top: 6px; font-size: 12px; }
     }
-    footer a { color: #a9a9c4; text-decoration: none; }
-    footer a:hover { color: var(--text); }
-
-    @media (max-width: 560px) {
-      .hero { padding-top: 28px; }
-      .topbar { padding: 16px 0; }
+    @media (max-height: 560px) {
+      .game { padding: 14px 16px; }
+      .game-title { font-size: clamp(24px, 5.5vh, 38px); margin-bottom: 8px; }
+      .game-foot { margin-top: 10px; }
+      .game-play { min-height: 40px; font-size: 13px; }
+      .game-index { font-size: 64px; }
+      .control-bar { padding-top: 6px; min-height: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .game, .game-play { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="app">
     <header class="topbar">
-      <a class="brand" href="./">
+      <a class="brand" href="./" aria-label="ps1-online home" title="ps1-online">
         <span class="brand-mark">PS1</span>
-        <span>ps1-online</span>
       </a>
-      <a class="repo-badge" href="https://github.com/jibrilsharafi/ps1-online" target="_blank" rel="noopener">
-        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.27-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>
-        jibrilsharafi/ps1-online
-      </a>
+      <div class="top-actions">
+        <button type="button" class="ps-top-btn icon-only" data-settings-open aria-haspopup="dialog" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h5M10 12h4"/><circle cx="10.5" cy="4" r="1.6"/><circle cx="5.5" cy="8" r="1.6"/><circle cx="8.5" cy="12" r="1.6"/></svg>
+        </button>
+        <a class="ps-top-btn icon-only" href="https://github.com/jibrilsharafi/ps1-online" target="_blank" rel="noopener" aria-label="Source on GitHub" title="GitHub">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.27-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+        </a>
+      </div>
     </header>
 
-    <main>
-      <section class="hero">
-        <p class="eyebrow">PlayStation in the browser</p>
-        <h1>Pick a game.<br><span>Press start.</span></h1>
-        <p class="lede">No install, no account. Choose a disc, hit START GAME and play right here in your browser.</p>
-        <ul class="chips">
-          <li>Gamepad and touch controls</li>
-          <li>Save states</li>
-          <li>Memory card saved locally</li>
-          <li id="storage-chip">Storage on this device: checking...</li>
-        </ul>
-      </section>
+    <main class="stage">
+      <div class="game-row" id="game-row"></div>
 
-      <section class="library" aria-labelledby="library-title">
-        <div class="section-head">
-          <h2 id="library-title">Library</h2>
-          <span id="game-count"></span>
+      <footer class="control-bar">
+        <div class="device-info" id="device-info" title="On this device" aria-label="Storage on this device">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5 2.5v4M8 2.5v4M11 2.5v4"/></svg>
+          <b id="storage-used">...</b>
         </div>
-        <div id="game-grid" class="grid"></div>
-      </section>
-
-      <section class="info-grid">
-        <article class="info-card">
-          <h3>Saves stay with you</h3>
-          <p>Memory card saves, save states and settings live in this browser on this device (IndexedDB and localStorage). Use Export Save File in the emulator menu to back them up or move them.</p>
-        </article>
-        <article class="info-card">
-          <h3>How it works</h3>
-          <p>EmulatorJS runs the RetroArch PSX core (pcsx_rearmed) compiled to WebAssembly. Each disc downloads once from CloudFront (172.7 MB or 455.3 MB), is cached on your device, and the player shows progress in MB.</p>
-        </article>
-        <article class="info-card">
-          <h3>Controls</h3>
-          <p>Arrows for the D-pad, X Cross, Z Circle, S Square, A Triangle, Q and E for L1 and R1, Tab and R for L2 and R2, Enter for Start. Remap anything in Control Settings or plug in a gamepad.</p>
-        </article>
-      </section>
+      </footer>
     </main>
-
-    <footer>
-      <span>Built with <a href="https://github.com/EmulatorJS/EmulatorJS" target="_blank" rel="noopener">EmulatorJS</a></span>
-      <span><a href="https://github.com/jibrilsharafi/ps1-online" target="_blank" rel="noopener">Source on GitHub</a></span>
-    </footer>
   </div>
 
   <script src="games.js"></script>
+  <script src="app.js"></script>
   <script>
     (function () {
-      function formatMB(bytes) {
-        return (bytes / 1048576).toFixed(1) + " MB";
-      }
-      var grid = document.getElementById("game-grid");
+      var row = document.getElementById("game-row");
       var ids = Object.keys(GAMES);
-      document.getElementById("game-count").textContent = ids.length + (ids.length === 1 ? " game" : " games");
-      ids.forEach(function (id) {
+
+      ids.forEach(function (id, index) {
         var g = GAMES[id];
         var a = document.createElement("a");
-        a.className = "game-card";
+        a.className = "game";
         a.href = "play.html?game=" + encodeURIComponent(id);
-        a.style.setProperty("--accent", g.accent);
-        a.style.setProperty("--accent2", g.accent2);
+        a.style.setProperty("--a", g.accent);
+        a.style.setProperty("--b", g.accent2);
+        a.setAttribute("aria-label", g.title + ", " + PS1Online.formatMB(g.sizeBytes) + ", Play");
         a.innerHTML =
-          '<div class="cover" data-year="' + g.year + '">' +
-            '<div class="cover-top"><span class="platform">PS1</span><span class="cover-genre">' + g.genre + '</span></div>' +
-            '<div class="cover-title">' + g.title + '</div>' +
+          '<span class="game-index" aria-hidden="true">' + String(index + 1).padStart(2, "0") + '</span>' +
+          '<div class="game-top"><span class="game-platform">PS1</span></div>' +
+          '<div class="game-main">' +
+            '<h2 class="game-title">' + g.title + '</h2>' +
+            '<div class="game-meta"><span>' + g.year + '</span><span>' + PS1Online.formatMB(g.sizeBytes) + '</span></div>' +
           '</div>' +
-          '<div class="card-body">' +
-            '<div class="card-meta"><span>' + g.year + '</span><span>' + g.players + '</span><span>' + formatMB(g.sizeBytes) + ' download</span></div>' +
-            '<p class="tagline">' + g.tagline + '</p>' +
-            '<span class="play-cta">Play now</span>' +
-          '</div>';
-        grid.appendChild(a);
+          '<div class="game-foot"><span class="game-play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>Play</span></div>';
+        row.appendChild(a);
       });
-      var chip = document.getElementById("storage-chip");
-      function updateStorage() {
-        if (!navigator.storage || !navigator.storage.estimate) {
-          chip.textContent = "Storage on this device: not available";
-          return;
+
+      var cards = Array.prototype.slice.call(row.querySelectorAll(".game"));
+      var selected = 0;
+      function select(index, focus) {
+        selected = (index + cards.length) % cards.length;
+        cards.forEach(function (card, i) {
+          card.classList.toggle("selected", i === selected);
+          if (i === selected) card.setAttribute("aria-current", "true");
+          else card.removeAttribute("aria-current");
+        });
+        if (focus) {
+          cards[selected].focus({ preventScroll: true });
+          cards[selected].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
         }
-        navigator.storage.estimate().then(function (est) {
-          chip.textContent = "Storage on this device: " + formatMB(est.usage || 0);
-        }).catch(function () {
-          chip.textContent = "Storage on this device: not available";
+      }
+      cards.forEach(function (card, i) {
+        card.addEventListener("mouseenter", function () { select(i, false); });
+        card.addEventListener("focus", function () { select(i, false); });
+      });
+      if (cards.length) select(0, false);
+
+      var ui = PS1Online.initUI({ playerMode: false });
+      document.addEventListener("keydown", function (e) {
+        if (ui.dialog.open) return;
+        if (e.key === "ArrowRight") { e.preventDefault(); select(selected + 1, true); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); select(selected - 1, true); }
+        else if (e.key === "Enter" && cards.indexOf(document.activeElement) === -1) { e.preventDefault(); cards[selected].click(); }
+        else if ((e.key === "s" || e.key === "S") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ui.open(); }
+      });
+
+      var storageEl = document.getElementById("storage-used");
+      function refreshStorage() {
+        PS1Online.storageUsage().then(function (usage) {
+          storageEl.textContent = usage === null ? "n/a" : PS1Online.formatMB(usage);
         });
       }
-      updateStorage();
-      document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) updateStorage();
-      });
+      refreshStorage();
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshStorage(); });
+      setInterval(refreshStorage, 6000);
     })();
   </script>
 </body>

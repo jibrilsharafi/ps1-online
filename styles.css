@@ -1,0 +1,255 @@
+@font-face {
+  font-family: 'Russo One';
+  src: url('fonts/russo-one.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('fonts/barlow-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('fonts/barlow-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('fonts/barlow-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('fonts/barlow-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0c10;
+  --bg-2: #13141a;
+  --panel: #15161d;
+  --panel-2: #1b1c25;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.3);
+  --text: #f6f4ee;
+  --muted: #b6b3aa;
+  --dim: #8a887f;
+  --sun: #ffd166;
+  --display: 'Russo One', 'Arial Black', sans-serif;
+  --body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+::selection { background: var(--sun); color: #14110c; }
+
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+/* Shared top buttons */
+.ps-top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(12, 13, 18, 0.62);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.ps-top-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--line-strong); }
+.ps-top-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+
+/* Settings dialog */
+dialog.settings-dialog {
+  width: min(500px, calc(100vw - 28px));
+  max-height: min(84vh, 720px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+}
+dialog.settings-dialog::backdrop {
+  background: rgba(4, 5, 9, 0.74);
+}
+dialog.settings-dialog[open] {
+  animation: dlg-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes dlg-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dlg-inner { display: flex; flex-direction: column; max-height: min(84vh, 720px); }
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px 14px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.dlg-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.dlg-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.dlg-close:hover { background: rgba(255, 255, 255, 0.1); }
+.dlg-close svg { width: 16px; height: 16px; }
+.dlg-body {
+  padding: 16px 22px 20px;
+  overflow-y: auto;
+  display: grid;
+  gap: 16px;
+}
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.volume-row svg { flex: 0 0 auto; color: var(--text); }
+.volume-row output {
+  font-family: var(--display);
+  font-size: 16px;
+  color: var(--sun);
+  min-width: 46px;
+  text-align: right;
+}
+input.ps-range {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--sun);
+  cursor: pointer;
+}
+.controls-wrap { display: grid; gap: 10px; justify-items: start; }
+.controls-grid {
+  width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(6, auto);
+  gap: 6px 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+.ctl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  color: var(--text);
+}
+.ctl-sym {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+.ctl-keys { display: inline-flex; gap: 4px; }
+kbd.ps-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: #101116;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.ps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--sun);
+  color: #16120a;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.15s;
+}
+.ps-btn:hover { filter: brightness(1.05); }
+.ps-btn:active { transform: translateY(1px); }
+.ps-btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+@media (max-width: 560px) {
+  .controls-grid { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+  .dlg-head { padding: 14px 14px 12px 18px; }
+  .dlg-body { padding: 14px 18px 18px; }
+  .ps-top-btn { min-height: 42px; }
+}
