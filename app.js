@@ -8,6 +8,35 @@
     return Math.round(bytes / 1048576) + " MB";
   }
 
+  var CONTROL_META = {
+    dpad: { sym: "\u2190\u2192\u2191\u2193", key: "Arrows" },
+    cross: { sym: "\u2715", key: "X", cls: "f-cross" },
+    circle: { sym: "\u25cb", key: "Z", cls: "f-cir" },
+    square: { sym: "\u25a1", key: "S", cls: "f-sq" },
+    triangle: { sym: "\u25b3", key: "A", cls: "f-tri" },
+    l1: { sym: "L1", key: "Q" },
+    l2: { sym: "L2", key: "Tab" },
+    r1: { sym: "R1", key: "E" },
+    r2: { sym: "R2", key: "R" },
+    start: { sym: "START", key: "Enter" },
+    select: { sym: "SELECT", key: "V" }
+  };
+
+  function legendHTML(controls) {
+    if (!Array.isArray(controls) || !controls.length) return "";
+    return controls.map(function (c) {
+      var m = CONTROL_META[c.id] || { sym: c.id, key: "" };
+      var cls = m.cls ? " " + m.cls : "";
+      return (
+        '<div class="legend-item">' +
+          '<span class="legend-sym' + cls + '">' + m.sym + '</span>' +
+          (m.key ? '<kbd class="legend-key">' + m.key + '</kbd>' : '') +
+          '<span class="legend-label">' + c.label + '</span>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
   function getVolume() {
     try {
       var raw = localStorage.getItem(VOLUME_KEY);
@@ -207,6 +236,7 @@
     setVolume: setVolume,
     storageUsage: storageUsage,
     padHTML: padHTML,
+    legendHTML: legendHTML,
     cacheKeyForUrl: cacheKeyForUrl,
     cachedKeys: cachedKeys,
     deleteCachedKey: deleteCachedKey,

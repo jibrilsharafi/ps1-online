@@ -280,16 +280,49 @@ input.ps-range {
 }
 .face-btn b { font-size: 15px; font-weight: 700; }
 .f-tri { left: 27px; top: 0; }
-.f-tri b { color: #7ee787; }
+.f-tri b, .legend-sym.f-tri { color: #7ee787; }
 .f-cir { right: 0; top: 27px; }
-.f-cir b { color: #ff7b72; }
+.f-cir b, .legend-sym.f-cir { color: #ff7b72; }
 .f-cross { left: 27px; bottom: 0; }
-.f-cross b { color: #79c0ff; }
+.f-cross b, .legend-sym.f-cross { color: #79c0ff; }
 .f-sq { left: 0; top: 27px; }
-.f-sq b { color: #f9a8d4; }
+.f-sq b, .legend-sym.f-sq { color: #f9a8d4; }
+
+/* Controls legend used on the loading screen */
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ece9e1;
+  white-space: nowrap;
+}
+.legend-sym {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+.legend-key {
+  font-family: var(--body);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: #1b1c25;
+  color: var(--sun);
+}
+.legend-label { color: #ece9e1; }
 
 @media (pointer: coarse) {
-  .visual-pad kbd { display: none; }
+  .visual-pad kbd, .legend-key { display: none; }
 }
 kbd.ps-key {
   display: inline-grid;

@@ -210,20 +210,8 @@
       font-weight: 600;
       color: #f0ede6;
     }
-    .game-meta .rating-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 6px 2px 5px;
-      font-size: 9px;
-      letter-spacing: 0.06em;
-    }
-    .rating-box b {
-      font-family: var(--display);
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1;
-    }
+    .retry-btn { margin: auto; width: 54px; height: 54px; border-radius: 50%; }
+    .retry-btn svg { width: 22px; height: 22px; }
     .game-foot {
       position: relative;
       z-index: 1;
@@ -354,10 +342,11 @@
     </main>
   </div>
 
-  <script src="games.js"></script>
+  <script src="catalog.js"></script>
   <script src="app.js"></script>
   <script>
     (function () {
+      loadPS1Catalog().then(function (GAMES) {
       var row = document.getElementById("game-row");
       var ids = Object.keys(GAMES);
 
@@ -379,7 +368,7 @@
           '</div>' +
           '<div class="game-main">' +
             '<h2 class="game-title">' + g.title + '</h2>' +
-            '<div class="game-meta"><span>' + g.year + '</span><span class="rating-box" title="ESRB rating"><b>' + g.rating + '</b>ESRB</span><span title="Game download size">' + PS1Online.formatMB(g.sizeBytes) + '</span></div>' +
+            '<div class="game-meta"><span>' + g.year + '</span><span title="Game download size">' + PS1Online.formatMB(g.sizeBytes) + '</span></div>' +
           '</div>' +
           '<div class="game-foot">' +
             '<span class="game-play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>Play</span>' +
@@ -473,6 +462,12 @@
         if (!document.hidden) { refreshStorage(); refreshCacheState(); }
       });
       setInterval(refreshStorage, 6000);
+      }).catch(function () {
+        var row = document.getElementById("game-row");
+        row.innerHTML = '<button type="button" class="ps-top-btn retry-btn" aria-label="Reload" title="Reload">' +
+          '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3"/></svg></button>';
+        row.querySelector(".retry-btn").addEventListener("click", function () { location.reload(); });
+      });
     })();
   </script>
 </body>

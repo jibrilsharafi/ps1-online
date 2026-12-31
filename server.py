@@ -11,13 +11,6 @@ PORT = int(os.environ.get("PORT", "8080"))
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    def end_headers(self):
-        # Enable SharedArrayBuffer so EmulatorJS can use the faster threaded PSX core.
-        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
-        self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
-        super().end_headers()
-
     def log_message(self, fmt, *args):
         pass
 

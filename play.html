@@ -103,11 +103,11 @@
     .loader-inner {
       position: relative;
       z-index: 1;
-      width: min(760px, calc(100vw - 36px));
+      width: min(880px, calc(100vw - 36px));
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       text-align: center;
     }
     .loader-head { display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -133,15 +133,6 @@
       font-weight: 600;
       color: #ece9e1;
     }
-    .loader-meta .rating-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 6px 2px 5px;
-      font-size: 9px;
-      letter-spacing: 0.06em;
-    }
-    .loader-meta .rating-box b { font-family: var(--display); font-size: 15px; font-weight: 400; line-height: 1; }
     .loader-progress { width: min(460px, 100%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .loader-bar {
       width: 100%;
@@ -162,21 +153,48 @@
     .loader-nums {
       display: flex;
       align-items: baseline;
-      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
       font-family: var(--display);
       font-size: 14px;
       letter-spacing: 0.04em;
       color: #fff;
     }
     .loader-nums b { font-weight: 400; font-size: 22px; color: var(--accent2, #ffc247); }
-    .loader-pad { width: min(420px, 100%); }
+    .loader-eta {
+      font-family: var(--body);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #ece9e1;
+      opacity: 0.9;
+    }
+    .loader-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      width: 100%;
+    }
+    .loader-pad { width: min(350px, 100%); flex: 0 1 350px; }
     .loader-pad .visual-pad {
       background: rgba(8, 9, 13, 0.58);
       border-color: rgba(255, 255, 255, 0.16);
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
+      padding: 12px 14px;
+      gap: 10px;
     }
     .loader-pad .visual-pad kbd { background: rgba(255, 255, 255, 0.08); }
+    .loader-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 18px;
+      max-width: 430px;
+      text-align: left;
+    }
+    .loader-legend:empty { display: none; }
 
     .rotate-hint {
       display: none;
@@ -272,12 +290,21 @@
       .top-ui .ps-top-btn { min-height: 38px; width: 38px; }
     }
     @media (max-height: 520px) {
-      .loader-inner { gap: 10px; }
-      .loader-title { font-size: clamp(26px, 7vh, 40px); }
+      .loader-inner { gap: 8px; }
+      .loader-title { font-size: clamp(24px, 7vh, 38px); }
       .loader-meta span { font-size: 11px; padding: 3px 8px; }
-      .loader-progress { width: min(360px, 100%); gap: 5px; }
+      .loader-progress { width: min(340px, 100%); gap: 4px; }
       .loader-nums b { font-size: 18px; }
-      .loader-pad { width: min(360px, 100%); transform: scale(0.8); transform-origin: top center; margin-bottom: -42px; }
+      .loader-controls { gap: 12px; }
+      .loader-pad { flex-basis: 300px; transform: scale(0.78); transform-origin: center; margin: -18px 0; }
+      .loader-legend { grid-template-columns: 1fr; gap: 2px 10px; max-width: 240px; }
+      .legend-item { min-height: 20px; font-size: 11px; gap: 5px; }
+      .legend-sym { font-size: 13px; }
+    }
+    @media (max-width: 640px) {
+      .loader-controls { flex-direction: column; gap: 10px; }
+      .loader-pad { flex-basis: auto; width: min(330px, 100%); }
+      .loader-legend { max-width: 330px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .top-ui, .loader, .loader-bar i, .game-cover { transition: none; }
@@ -310,9 +337,12 @@
       </header>
       <div class="loader-progress">
         <div class="loader-bar"><i id="loader-bar-fill"></i></div>
-        <div class="loader-nums"><b id="loader-pct">0%</b><span id="loader-mb"></span></div>
+        <div class="loader-nums"><b id="loader-pct">0%</b><span id="loader-mb"></span><span class="loader-eta" id="loader-eta"></span></div>
       </div>
-      <div class="loader-pad" id="loader-pad"></div>
+      <div class="loader-controls">
+        <div class="loader-pad" id="loader-pad"></div>
+        <div class="loader-legend" id="loader-legend"></div>
+      </div>
     </div>
   </section>
 
@@ -323,11 +353,12 @@
     <strong>Rotate</strong>
   </div>
 
-  <script src="games.js"></script>
+  <script src="catalog.js"></script>
   <script src="app.js"></script>
   <script>
     (function () {
       var id = new URLSearchParams(window.location.search).get("game");
+      loadPS1Catalog().then(function (GAMES) {
       var game = id && GAMES[id];
       if (!game) {
         window.location.replace("./");
@@ -351,20 +382,29 @@
       document.getElementById("loader-cover").src = game.cover;
       document.getElementById("loader-title").textContent = game.title;
       document.getElementById("loader-meta").innerHTML =
-        '<span>' + game.year + '</span>' +
-        '<span class="rating-box" title="ESRB rating"><b>' + game.rating + '</b>ESRB</span>' +
-        '<span>' + sizeText + '</span>';
+        '<span>' + game.year + '</span><span>' + sizeText + '</span>';
       document.getElementById("loader-pad").innerHTML = PS1Online.padHTML();
+      document.getElementById("loader-legend").innerHTML = PS1Online.legendHTML(game.controls);
 
       var loader = document.getElementById("loader");
       var barFill = document.getElementById("loader-bar-fill");
       var pctEl = document.getElementById("loader-pct");
       var mbEl = document.getElementById("loader-mb");
+      var etaEl = document.getElementById("loader-eta");
       var loaderDone = false;
       pctEl.textContent = "0%";
       mbEl.textContent = "0 / " + sizeText;
+      var rate = { lastTime: performance.now(), lastLoaded: 0, speed: 0 };
 
       function setLoaderProgress(loaded, total) {
+        var now = performance.now();
+        var dt = (now - rate.lastTime) / 1000;
+        if (dt > 0.2 && loaded >= rate.lastLoaded) {
+          var instant = (loaded - rate.lastLoaded) / dt;
+          if (instant > 0) rate.speed = rate.speed ? rate.speed * 0.7 + instant * 0.3 : instant;
+          rate.lastTime = now;
+          rate.lastLoaded = loaded;
+        }
         if (!total) {
           mbEl.textContent = PS1Online.formatMB(loaded);
           return;
@@ -373,6 +413,15 @@
         barFill.style.width = pct + "%";
         pctEl.textContent = pct + "%";
         mbEl.textContent = PS1Online.formatMB(loaded) + " / " + PS1Online.formatMB(total);
+        var remain = Math.max(0, total - loaded);
+        if (remain > 0 && rate.speed > 65536) {
+          var sec = Math.max(1, Math.round(remain / rate.speed));
+          var eta = sec >= 60 ? Math.floor(sec / 60) + "m " + (sec % 60) + "s" : sec + "s";
+          var mbs = Math.max(1, Math.round(rate.speed / 1048576));
+          etaEl.textContent = "~" + eta + " · " + mbs + " MB/s";
+        } else {
+          etaEl.textContent = "";
+        }
       }
 
       var storageEls = [document.getElementById("hud-storage-used")];
@@ -488,6 +537,9 @@
       var loaderScript = document.createElement("script");
       loaderScript.src = "data/loader.js";
       document.body.appendChild(loaderScript);
+      }).catch(function () {
+        window.location.replace("./");
+      });
     })();
   </script>
 </body>
