@@ -26,6 +26,7 @@ The README intentionally does not duplicate the game list; the site renders it f
 ## What is in the interface
 
 - **Cover cards**: real PS1 box art, big index number, year, disc size in whole MB, horizontal scroll as the library grows
+- **Search**: live filter by title, description, year or players; `/` focuses the search box, `Esc` clears it, mouse wheel and arrow buttons scroll the row on desktop
 - **Instant load**: choosing a game starts immediately, no start button
 - **Loading screen**: blurred cover art, title, year and size, progress bar with percent, `downloaded / total MB`, estimated time left and speed, plus a visual controller with the game's control legend read from `catalog.json`
 - **Cached icon**: games already saved in browser memory show a green check badge on their cover

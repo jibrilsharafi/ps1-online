@@ -51,9 +51,71 @@
       font-size: 19px;
       letter-spacing: 0.05em;
     }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
     .top-actions .ps-top-btn { min-height: 38px; padding: 0 13px; }
     .icon-only { width: 38px; padding: 0 !important; }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 1 280px;
+      min-width: 0;
+      height: 38px;
+      padding: 0 10px 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(12, 13, 18, 0.62);
+      color: var(--muted);
+      cursor: text;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .search-box:focus-within { border-color: var(--line-strong); background: rgba(22, 23, 32, 0.92); color: var(--text); }
+    .search-box > svg { width: 16px; height: 16px; flex: 0 0 auto; }
+    .search-box input {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font: 600 14px/1 var(--body);
+      letter-spacing: 0.01em;
+    }
+    .search-box input::placeholder { color: var(--dim); }
+    .search-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    .search-clear {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .search-clear:hover { background: rgba(255, 255, 255, 0.22); }
+    .search-clear[hidden] { display: none; }
+    .search-clear svg { width: 12px; height: 12px; }
+    .no-results {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+      color: var(--muted);
+      font-family: var(--display);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .no-results.is-visible { display: flex; }
+    .no-results svg { width: 52px; height: 52px; opacity: 0.4; }
 
     .stage {
       position: relative;
@@ -313,7 +375,8 @@
     .device-info b { color: var(--text); font-weight: 600; }
 
     @media (max-width: 760px) {
-      .topbar { padding: 12px 16px 4px; }
+      .topbar { padding: 12px 16px 4px; gap: 10px; }
+      .search-box { flex: 1 1 auto; height: 38px; padding: 0 8px 0 11px; }
       .stage { padding: 4px 14px 8px; }
       .game-row {
         overflow-x: auto;
@@ -360,6 +423,13 @@
       <a class="brand" href="./" aria-label="ps1-online home" title="ps1-online">
         <span class="brand-mark">PS1</span>
       </a>
+      <label class="search-box" for="game-search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="M10.3 10.3L14 14"/></svg>
+        <input id="game-search" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search games">
+        <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" title="Clear" hidden>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+        </button>
+      </label>
       <div class="top-actions">
         <button type="button" class="ps-top-btn icon-only" data-settings-open aria-haspopup="dialog" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h5M10 12h4"/><circle cx="10.5" cy="4" r="1.6"/><circle cx="5.5" cy="8" r="1.6"/><circle cx="8.5" cy="12" r="1.6"/></svg>
@@ -378,6 +448,10 @@
       <button type="button" class="row-btn row-next" id="row-next" aria-label="Next games" title="Next games" hidden>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
       </button>
+      <div class="no-results" id="no-results" role="status">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="21" cy="21" r="12"/><path d="M30 30l11 11M16 21h10"/></svg>
+        <span>No games</span>
+      </div>
 
       <footer class="control-bar">
         <div class="device-info" id="device-info" title="On this device" aria-label="Storage on this device">
@@ -427,21 +501,31 @@
       });
 
       var cards = Array.prototype.slice.call(row.querySelectorAll(".game"));
-      var selected = 0;
-      function select(index, focus) {
-        selected = (index + cards.length) % cards.length;
-        cards.forEach(function (card, i) {
-          card.classList.toggle("selected", i === selected);
+      var selectedCard = null;
+      function visibleCards() {
+        return cards.filter(function (card) { return !card.hidden; });
+      }
+      function selectCard(card, focus) {
+        selectedCard = card || null;
+        cards.forEach(function (c) {
+          c.classList.toggle("selected", c === selectedCard);
         });
-        if (focus) {
-          var link = cards[selected].querySelector(".game-link");
+        if (selectedCard && focus) {
+          var link = selectedCard.querySelector(".game-link");
           if (link) link.focus({ preventScroll: true });
-          cards[selected].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          selectedCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
         }
       }
-      cards.forEach(function (card, i) {
-        card.addEventListener("mouseenter", function () { select(i, false); });
-        card.querySelector(".game-link").addEventListener("focus", function () { select(i, false); });
+      function step(delta) {
+        var list = visibleCards();
+        if (!list.length) return;
+        var i = list.indexOf(selectedCard);
+        if (i < 0) i = 0;
+        selectCard(list[(i + delta + list.length) % list.length], true);
+      }
+      cards.forEach(function (card) {
+        card.addEventListener("mouseenter", function () { selectCard(card, false); });
+        card.querySelector(".game-link").addEventListener("focus", function () { selectCard(card, false); });
         var clearBtn = card.querySelector(".game-clear");
         clearBtn.addEventListener("click", function (e) {
           e.preventDefault();
@@ -471,12 +555,13 @@
           });
         });
       });
-      if (cards.length) select(0, false);
+      if (cards.length) selectCard(cards[0], false);
 
       // Desktop wheel + arrow scrolling for the horizontal game row.
       var prevBtn = document.getElementById("row-prev");
       var nextBtn = document.getElementById("row-next");
       function updateRowNav() {
+        if (row.hidden || row.clientWidth === 0) { prevBtn.hidden = true; nextBtn.hidden = true; return; }
         var overflow = row.scrollWidth - row.clientWidth > 4;
         prevBtn.hidden = !overflow || row.scrollLeft <= 4;
         nextBtn.hidden = !overflow || row.scrollLeft >= row.scrollWidth - row.clientWidth - 4;
@@ -501,15 +586,67 @@
       updateRowNav();
       setTimeout(updateRowNav, 200);
 
+      // Search bar: live filter by title, description, year and players.
+      var searchInput = document.getElementById("game-search");
+      var clearBtn = document.getElementById("search-clear");
+      var noResults = document.getElementById("no-results");
+      function applyFilter() {
+        var q = searchInput.value.trim().toLowerCase();
+        clearBtn.hidden = !searchInput.value;
+        var shown = 0;
+        cards.forEach(function (card) {
+          var g = GAMES[card.dataset.id] || {};
+          var hay = [g.title, g.description, g.year, g.players].join(" ").toLowerCase();
+          var match = !q || hay.indexOf(q) !== -1;
+          card.hidden = !match;
+          if (match) shown++;
+        });
+        if (!shown) {
+          row.hidden = true;
+          noResults.classList.add("is-visible");
+          prevBtn.hidden = true;
+          nextBtn.hidden = true;
+          selectCard(null, false);
+        } else {
+          row.hidden = false;
+          noResults.classList.remove("is-visible");
+          if (!selectedCard || selectedCard.hidden) selectCard(visibleCards()[0], false);
+          row.scrollLeft = 0;
+          updateRowNav();
+          setTimeout(updateRowNav, 80);
+        }
+      }
+      searchInput.addEventListener("input", applyFilter);
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          searchInput.value = "";
+          applyFilter();
+          searchInput.blur();
+        }
+      });
+      clearBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        searchInput.value = "";
+        applyFilter();
+        searchInput.focus();
+      });
+
       var ui = PS1Online.initUI({ playerMode: false });
       document.addEventListener("keydown", function (e) {
         if (ui.dialog.open) return;
         var active = document.activeElement;
-        if (e.key === "ArrowRight") { e.preventDefault(); select(selected + 1, true); }
-        else if (e.key === "ArrowLeft") { e.preventDefault(); select(selected - 1, true); }
-        else if (e.key === "Enter" && !(active && (active.classList.contains("game-link") || active.classList.contains("game-clear") || active.classList.contains("ps-change-keys") || active.tagName === "BUTTON"))) {
+        if (active === searchInput) return;
+        if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+        else if (e.key === "Enter" && selectedCard && !(active && (active.classList.contains("game-link") || active.classList.contains("game-clear") || active.classList.contains("ps-change-keys") || active.tagName === "BUTTON"))) {
           e.preventDefault();
-          cards[selected].querySelector(".game-link").click();
+          selectedCard.querySelector(".game-link").click();
+        }
+        else if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
         }
         else if ((e.key === "s" || e.key === "S") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ui.open(); }
       });
